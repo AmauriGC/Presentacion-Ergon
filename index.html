@@ -4,119 +4,196 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ergon · Presentación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --fondo: #0f172a;
-    --tarjeta: #1e293b;
-    --tarjeta2: #273449;
-    --texto: #e2e8f0;
-    --suave: #94a3b8;
-    --acento: #f59e0b;
-    --acento2: #38bdf8;
-    --verde: #34d399;
-    --rojo: #f87171;
+    --azul: #1565C0;
+    --azul-oscuro: #0D47A1;
+    --azul-claro: #1E88E5;
+    --azul-suave: #E3F2FD;
+    --verde: #2E7D32;
+    --verde-claro: #43A047;
+    --verde-suave: #E8F5E9;
+    --ambar: #F9A825;
+    --rojo: #C62828;
+    --fondo: #F5F8FC;
+    --tarjeta: #FFFFFF;
+    --borde: #DCE5F0;
+    --texto: #0F1B2D;
+    --suave: #52627A;
+    --codigo: #0B1F3A;
+    --sombra: 0 6px 22px rgba(13, 71, 161, .08), 0 1px 3px rgba(13, 71, 161, .06);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
   body {
     background: var(--fondo);
     color: var(--texto);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     overflow: hidden;
   }
   .slide {
     position: absolute; inset: 0;
     display: flex; flex-direction: column; justify-content: center;
-    padding: 9vh 7vw 10vh;
+    padding: 11vh 7vw 10vh;
     overflow-y: auto;
     opacity: 0; pointer-events: none;
     transform: translateX(40px);
-    transition: opacity .4s, transform .4s;
+    transition: opacity .45s ease, transform .45s ease;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 91 100'%3E%3Cpolygon points='45.5,0 91,25 91,75 45.5,100 0,75 0,25' fill='%231565C0' fill-opacity='.05'/%3E%3C/svg%3E") no-repeat right -6vw bottom -10vh / 42vh auto,
+      var(--fondo);
   }
   .slide.activa { opacity: 1; pointer-events: auto; transform: none; }
   .slide.previa { transform: translateX(-40px); }
-  h1 { font-size: clamp(2.5rem, 7vw, 5.5rem); letter-spacing: -.02em; }
-  h2 { font-size: clamp(1.6rem, 3.4vw, 2.6rem); margin-bottom: 3vh; }
-  h2 span, h1 span { color: var(--acento); }
-  h3 { font-size: clamp(1rem, 1.7vw, 1.35rem); margin-bottom: .5em; }
-  p, li { font-size: clamp(.95rem, 1.7vw, 1.35rem); line-height: 1.5; }
-  ul { list-style: none; display: grid; gap: 1.3vh; }
-  li::before { content: "▸ "; color: var(--acento); }
+  h1 { font-size: clamp(2.6rem, 7vw, 5.6rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.05; }
+  h2 {
+    font-size: clamp(1.6rem, 3.3vw, 2.6rem); font-weight: 800; letter-spacing: -.02em;
+    margin-bottom: 3.2vh; color: var(--texto);
+  }
+  h2::after {
+    content: ""; display: block; width: 64px; height: 5px; margin-top: .45em;
+    border-radius: 3px; background: linear-gradient(90deg, var(--azul), var(--verde-claro));
+  }
+  h2 span { color: var(--azul); }
+  h3 { font-size: clamp(1rem, 1.7vw, 1.3rem); font-weight: 700; margin-bottom: .5em; color: var(--azul-oscuro); }
+  p, li { font-size: clamp(.95rem, 1.65vw, 1.3rem); line-height: 1.55; }
+  ul { list-style: none; display: grid; gap: 1.2vh; }
+  li { position: relative; padding-left: 1.3em; }
+  li::before {
+    content: ""; position: absolute; left: 0; top: .55em; width: .62em; height: .7em;
+    background: var(--verde-claro);
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  }
   small { color: var(--suave); }
+  b { color: var(--azul-oscuro); }
   code {
-    font-family: ui-monospace, "JetBrains Mono", Consolas, monospace;
-    background: var(--tarjeta2); padding: .1em .35em; border-radius: 4px; font-size: .9em;
+    font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    background: var(--azul-suave); color: var(--azul-oscuro);
+    padding: .08em .38em; border-radius: 5px; font-size: .86em;
   }
   pre {
-    background: #0b1222; border: 1px solid var(--tarjeta2); border-radius: 10px;
-    padding: 1em 1.2em; overflow-x: auto;
-    font-family: ui-monospace, "JetBrains Mono", Consolas, monospace;
-    font-size: clamp(.7rem, 1.15vw, .95rem); line-height: 1.55; color: #cbd5e1;
+    background: var(--codigo); border-radius: 12px; padding: 1em 1.2em; overflow-x: auto;
+    font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    font-size: clamp(.68rem, 1.1vw, .92rem); line-height: 1.6; color: #DBE7F7;
+    box-shadow: var(--sombra); border-left: 4px solid var(--azul-claro);
   }
-  pre code { background: none; padding: 0; }
-  pre .ok { color: var(--verde); }
-  pre .com { color: var(--suave); }
+  pre code { background: none; padding: 0; color: inherit; font-size: 1em; }
+  pre .ok { color: #81C784; font-weight: 600; }
+  pre .com { color: #8AA4C8; }
+  pre .mal { color: #EF9A9A; }
   .sub { color: var(--suave); margin-top: 2vh; }
   .ponente {
-    position: absolute; top: 3vh; right: 4vw;
-    background: var(--tarjeta); color: var(--acento2);
-    padding: .4em 1em; border-radius: 999px; font-size: clamp(.8rem, 1.3vw, 1rem);
+    position: absolute; top: 3.2vh; right: 4vw;
+    display: flex; align-items: center; gap: .5em;
+    background: var(--tarjeta); color: var(--azul);
+    border: 1px solid var(--borde); box-shadow: var(--sombra);
+    padding: .4em 1em; border-radius: 999px; font-weight: 600; font-size: clamp(.8rem, 1.25vw, 1rem);
   }
+  .ponente::before { content: ""; width: .55em; height: .55em; border-radius: 50%; background: var(--verde-claro); }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1.6vw; }
   .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5vw; align-items: start; }
   .card {
     background: var(--tarjeta); border-radius: 14px; padding: 1.1em 1.2em;
-    border-top: 4px solid var(--acento);
+    border: 1px solid var(--borde); border-top: 5px solid var(--azul);
+    box-shadow: var(--sombra);
   }
-  .card.azul { border-top-color: var(--acento2); }
+  .card.azul { border-top-color: var(--azul-claro); }
   .card.verde { border-top-color: var(--verde); }
-  .card p, .card li { font-size: clamp(.85rem, 1.35vw, 1.08rem); color: var(--suave); }
+  .card p, .card li { font-size: clamp(.85rem, 1.3vw, 1.05rem); color: var(--suave); }
   .card ul { gap: .5em; }
   .pasos { display: flex; flex-wrap: wrap; gap: .8vw; align-items: center; }
   .paso {
-    background: var(--tarjeta); border-radius: 12px; padding: .7em 1em;
-    font-size: clamp(.85rem, 1.5vw, 1.15rem); text-align: center;
+    background: var(--tarjeta); border: 1px solid var(--borde); box-shadow: var(--sombra);
+    border-radius: 12px; padding: .7em 1em; font-weight: 600;
+    font-size: clamp(.85rem, 1.45vw, 1.12rem); text-align: center;
   }
-  .paso.resalta { border: 2px solid var(--acento); }
-  .flecha { color: var(--acento); font-size: 1.4rem; }
-  .numero { font-size: clamp(2.3rem, 5.5vw, 4.2rem); font-weight: 800; color: var(--acento); }
-  table { width: 100%; border-collapse: collapse; font-size: clamp(.8rem, 1.3vw, 1.05rem); }
-  th, td { text-align: left; padding: .55em .8em; border-bottom: 1px solid var(--tarjeta2); }
-  th { color: var(--acento2); font-weight: 600; background: var(--tarjeta); }
-  td:first-child { font-weight: 600; }
-  .agenda li::before { content: none; }
-  .agenda li { display: flex; gap: 1em; }
-  .agenda b { color: var(--acento2); min-width: 7.5em; }
+  .paso small { font-weight: 400; }
+  .paso.resalta { border: 2px solid var(--verde); background: var(--verde-suave); }
+  .flecha { color: var(--verde-claro); font-size: 1.4rem; font-weight: 700; }
+  .numero { font-size: clamp(2.3rem, 5.5vw, 4.2rem); font-weight: 800; color: var(--azul); letter-spacing: -.03em; }
+  table {
+    width: 100%; border-collapse: separate; border-spacing: 0; background: var(--tarjeta);
+    border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; box-shadow: var(--sombra);
+    font-size: clamp(.78rem, 1.25vw, 1.02rem);
+  }
+  th, td { text-align: left; padding: .6em .85em; border-bottom: 1px solid var(--borde); }
+  th { color: #fff; font-weight: 600; background: var(--azul); }
+  tr:last-child td { border-bottom: 0; }
+  tr:nth-child(even) td { background: #F8FBFF; }
+  td:first-child { font-weight: 600; color: var(--azul-oscuro); }
+  .agenda { gap: 1vh; }
+  .agenda li { display: flex; gap: 1em; padding-left: 1.3em; }
+  .agenda b { color: var(--azul); min-width: 9.5em; }
   .equipo { display: flex; flex-wrap: wrap; gap: .6em; margin-top: 5vh; }
-  .equipo span { background: var(--tarjeta); padding: .4em .9em; border-radius: 999px; color: var(--suave); }
-  .divisor { align-items: flex-start; }
-  .divisor .etiqueta { color: var(--acento2); letter-spacing: .2em; text-transform: uppercase; font-size: .9rem; margin-bottom: 1vh; }
   .ramas { display: grid; gap: .7em; max-width: 620px; }
   .rama { display: flex; align-items: center; gap: 1em; }
   .rama b {
-    min-width: 7em; text-align: center; padding: .45em .8em; border-radius: 8px;
-    background: var(--tarjeta); font-family: ui-monospace, Consolas, monospace;
+    min-width: 7em; text-align: center; padding: .45em .8em; border-radius: 8px; color: var(--texto);
+    background: var(--tarjeta); box-shadow: var(--sombra); font-family: "JetBrains Mono", Consolas, monospace;
   }
   .rama.prod b { border: 2px solid var(--rojo); }
-  .rama.test b { border: 2px solid var(--acento); }
-  .rama.dev b { border: 2px solid var(--acento2); }
+  .rama.test b { border: 2px solid var(--ambar); }
+  .rama.dev b { border: 2px solid var(--azul); }
   .rama.feat b { border: 2px dashed var(--suave); }
-  .rama span { color: var(--suave); font-size: clamp(.85rem, 1.35vw, 1.05rem); }
+  .rama span { color: var(--suave); font-size: clamp(.85rem, 1.3vw, 1.05rem); }
   .frase {
-    margin-top: 3vh; padding: 1em 1.3em; border-left: 4px solid var(--acento);
-    background: var(--tarjeta); border-radius: 0 10px 10px 0; font-style: italic;
+    margin-top: 3vh; padding: 1em 1.3em; border-left: 4px solid var(--verde);
+    background: var(--verde-suave); border-radius: 0 10px 10px 0; font-style: italic;
   }
-  .barra { position: fixed; left: 0; bottom: 0; height: 5px; background: var(--acento); transition: width .4s; }
-  .contador { position: fixed; right: 2vw; bottom: 2vh; color: var(--suave); font-size: .9rem; }
-  .controles { position: fixed; left: 2vw; bottom: 2vh; display: flex; gap: .5em; z-index: 2; }
+  .antes-despues { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1.5vw; align-items: center; margin-bottom: 3vh; }
+  .estado { border-radius: 12px; padding: .8em 1em; font-weight: 600; text-align: center; box-shadow: var(--sombra); }
+  .estado.antes { background: #FFEBEE; color: var(--rojo); border: 1px solid #FFCDD2; }
+  .estado.despues { background: var(--verde-suave); color: var(--verde); border: 1px solid #C8E6C9; }
+  .estado small { display: block; font-weight: 400; color: var(--suave); }
+
+  .hero {
+    color: #fff; align-items: flex-start;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 91 100'%3E%3Cpolygon points='45.5,0 91,25 91,75 45.5,100 0,75 0,25' fill='white' fill-opacity='.07'/%3E%3C/svg%3E") no-repeat right -8vw center / 75vh auto,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 91 100'%3E%3Cpolygon points='45.5,0 91,25 91,75 45.5,100 0,75 0,25' fill='white' fill-opacity='.05'/%3E%3C/svg%3E") no-repeat right 22vw top -12vh / 30vh auto,
+      linear-gradient(135deg, var(--azul-oscuro) 0%, var(--azul) 55%, var(--azul-claro) 100%);
+  }
+  .hero h1 { color: #fff; }
+  .hero h1 span { color: #A5D6A7; }
+  .hero .sub { color: rgba(255, 255, 255, .85); }
+  .hero .etiqueta {
+    color: #C8E6C9; letter-spacing: .22em; text-transform: uppercase; font-weight: 700;
+    font-size: .95rem; margin-bottom: 1.5vh;
+  }
+  .hero .equipo span {
+    background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .25);
+    padding: .42em 1em; border-radius: 999px; color: #fff; font-size: clamp(.8rem, 1.2vw, .98rem);
+  }
+  .hero .logo { width: clamp(70px, 11vh, 120px); height: auto; margin-bottom: 3vh; filter: drop-shadow(0 8px 20px rgba(0,0,0,.25)); }
+
+  .marca {
+    position: fixed; top: 3.2vh; left: 4vw; z-index: 3;
+    display: flex; align-items: center; gap: .55em;
+    font-weight: 800; font-size: 1.05rem; color: var(--azul); letter-spacing: -.02em;
+    transition: opacity .3s;
+  }
+  .marca svg { width: 26px; height: auto; }
+  body.en-hero .marca { opacity: 0; }
+
+  .barra {
+    position: fixed; left: 0; bottom: 0; height: 5px; z-index: 3;
+    background: linear-gradient(90deg, var(--azul), var(--verde-claro)); transition: width .4s;
+  }
+  .contador { position: fixed; right: 2vw; bottom: 2vh; color: var(--suave); font-size: .9rem; font-weight: 500; z-index: 3; }
+  body.en-hero .contador { color: rgba(255, 255, 255, .8); }
+  .controles { position: fixed; left: 2vw; bottom: 2vh; display: flex; gap: .5em; z-index: 3; }
   .controles button {
-    background: var(--tarjeta); color: var(--texto); border: 0; border-radius: 8px;
-    padding: .5em .9em; cursor: pointer; font-size: 1rem;
+    background: var(--tarjeta); color: var(--azul); border: 1px solid var(--borde); border-radius: 10px;
+    padding: .5em .9em; cursor: pointer; font-size: 1rem; box-shadow: var(--sombra);
   }
-  .controles button:hover { background: #334155; }
+  .controles button:hover { background: var(--azul-suave); }
   @media (max-width: 760px) {
-    .dos { grid-template-columns: 1fr; }
-    .slide { padding: 9vh 16px 12vh; justify-content: flex-start; }
+    .dos, .antes-despues { grid-template-columns: 1fr; }
+    .slide { padding: 10vh 16px 12vh; justify-content: flex-start; }
+    .marca { left: 16px; }
   }
 </style>
 </head>
@@ -124,7 +201,8 @@
 
 <!-- ============ PORTADA ============ -->
 
-<section class="slide">
+<section class="slide hero">
+  <svg class="logo" viewBox="0 0 91 100" aria-hidden="true"><polygon points="45.5,0 91,25 91,75 45.5,100 0,75 0,25" fill="#fff"/><text x="45.5" y="68" text-anchor="middle" font-size="53" font-weight="800" fill="#1565C0" font-family="Inter, sans-serif">E</text></svg>
   <h1><span>Ergon</span></h1>
   <p class="sub">Plataforma móvil de servicios técnicos</p>
   <p class="sub">Integradora 10A · Equipo 2</p>
@@ -153,7 +231,7 @@
 
 <!-- ============ PARTE 1: DEMO ============ -->
 
-<section class="slide divisor">
+<section class="slide hero divisor">
   <p class="etiqueta">Parte 1</p>
   <h1>La app <span>funcionando</span></h1>
   <p class="sub">Demo en vivo: un celular como cliente y otro como técnico</p>
@@ -227,7 +305,7 @@
 
 <!-- ============ PARTE 2 ============ -->
 
-<section class="slide divisor">
+<section class="slide hero divisor">
   <p class="etiqueta">Parte 2</p>
   <h1>Cómo la <span>construimos</span></h1>
   <p class="sub">El problema, el equipo, la arquitectura y la entrega</p>
@@ -650,14 +728,14 @@ ergon-back:
   <div class="dos">
     <div>
       <table>
-        <tr><th>Ambiente</th><th>Usuario</th><th>Contraseña</th><th>Dónde vive</th></tr>
-        <tr><td>prod</td><td><code>ergon_prod</code></td><td>32 caracteres</td><td>Credencial secreta <code>ergon-env-prod</code> en Jenkins</td></tr>
-        <tr><td>test</td><td><code>ergon_test</code></td><td>32 caracteres</td><td>Credencial secreta <code>ergon-env-test</code> en Jenkins</td></tr>
-        <tr><td>local</td><td>La de cada quien</td><td>La de cada quien</td><td><code>back/.env</code> en su máquina</td></tr>
+        <tr><th>Ambiente</th><th>Usuario de la app</th><th>Dónde viven</th></tr>
+        <tr><td>prod</td><td><code>ergon_prod_app</code></td><td>Credencial secreta <code>ergon-env-prod</code> en Jenkins</td></tr>
+        <tr><td>test</td><td><code>ergon_test_app</code></td><td>Credencial secreta <code>ergon-env-test</code> en Jenkins</td></tr>
+        <tr><td>local</td><td>La de cada quien</td><td><code>back/.env</code> en su máquina</td></tr>
       </table>
       <ul style="margin-top:3vh">
-        <li>No se usa <code>root</code>: cada ambiente tiene su propio usuario y contraseña.</li>
-        <li>Nada de esto está en el repositorio; <code>.env.example</code> trae los campos vacíos.</li>
+        <li>No se usa <code>root</code>: cada ambiente tiene sus propios usuarios.</li>
+        <li>Contraseñas aleatorias de 32 caracteres, fuera del repositorio.</li>
         <li>Sin usuario o contraseña, Compose no arranca (<code>Falta DB_USERNAME</code>).</li>
         <li>La base no se publica a internet: solo la ve el back.</li>
       </ul>
@@ -673,8 +751,96 @@ withCredentials([file(
 
 <span class="com"># docker-compose.yml</span>
 POSTGRES_USER: ${DB_USERNAME}
-POSTGRES_PASSWORD: ${DB_PASSWORD}</code></pre>
-      <p class="sub"><b>Mejora pendiente:</b> que el back use un usuario con permisos limitados en lugar del dueño de la base.</p>
+ERGON_APP_USUARIO: ${SPRING_DATASOURCE_USERNAME}
+ERGON_MIGRADOR_USUARIO: ${SPRING_FLYWAY_USER}</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="ponente">Cristian</div>
+  <h2><span>Mínimo privilegio</span> en la base</h2>
+  <div class="antes-despues">
+    <div class="estado antes">Antes: el back usaba el superusuario<small>podía borrar la base, vaciar tablas o crear usuarios</small></div>
+    <div class="flecha">→</div>
+    <div class="estado despues">Ahora: un usuario para cada tarea<small>cada uno con solo los permisos que necesita</small></div>
+  </div>
+  <table>
+    <tr><th>Usuario</th><th>Puede</th><th>No puede</th><th>Lo usa</th></tr>
+    <tr><td><code>ergon_prod</code></td><td>Todo (superusuario)</td><td>—</td><td>Solo el equipo, a mano: respaldos y emergencias</td></tr>
+    <tr><td><code>ergon_prod_migrador</code></td><td>Crear y cambiar tablas (es su dueño)</td><td>Borrar la base, crear usuarios</td><td>Flyway, al arrancar</td></tr>
+    <tr><td><code>ergon_prod_app</code></td><td>Leer, insertar, actualizar y borrar filas</td><td>Borrar, vaciar o crear tablas; tocar el historial de Flyway</td><td>El back mientras atiende a la app</td></tr>
+  </table>
+  <p class="sub">Test tiene lo mismo con <code>ergon_test_*</code>.</p>
+</section>
+
+<section class="slide">
+  <div class="ponente">Cristian</div>
+  <h2>Cómo lo <span>aplicamos</span></h2>
+  <div class="dos">
+    <div>
+      <h3>1. Usuarios y permisos en cada base</h3>
+<pre><code><span class="com">-- usuarios sin superusuario</span>
+create role ergon_prod_migrador login nosuperuser;
+create role ergon_prod_app      login nosuperuser;
+
+<span class="com">-- las tablas pasan al migrador</span>
+alter table users owner to ergon_prod_migrador;
+
+<span class="com">-- la app solo trabaja con filas</span>
+grant select, insert, update, delete
+  on all tables in schema public to ergon_prod_app;
+
+<span class="com">-- y lo mismo en las tablas de migraciones futuras</span>
+alter default privileges for role ergon_prod_migrador
+  grant select, insert, update, delete
+  on tables to ergon_prod_app;</code></pre>
+    </div>
+    <div>
+      <h3>2. El back los usa sin cambiar código</h3>
+<pre><code><span class="com"># .env del ambiente (credencial de Jenkins)</span>
+SPRING_DATASOURCE_USERNAME=ergon_prod_app
+SPRING_FLYWAY_USER=ergon_prod_migrador</code></pre>
+      <ul style="margin-top:2.5vh">
+        <li>En Spring Boot una variable de entorno tiene prioridad sobre <code>application.properties</code>.</li>
+        <li>El back opera con <code>ergon_prod_app</code> y Flyway migra con el migrador.</li>
+        <li>Para volver atrás basta quitar las variables y redesplegar.</li>
+        <li>Respaldo de la base antes del cambio.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="ponente">Cristian</div>
+  <h2>Base nueva y <span>comprobación</span></h2>
+  <div class="dos">
+    <div>
+      <h3>Si la base se crea desde cero</h3>
+      <div class="pasos" style="flex-direction:column; align-items:stretch">
+        <div class="paso">Compose monta <code>01-usuarios.sh</code> en <code>/docker-entrypoint-initdb.d</code></div>
+        <div class="flecha" style="text-align:center">↓</div>
+        <div class="paso">Postgres lo corre al inicializar y crea los dos usuarios</div>
+        <div class="flecha" style="text-align:center">↓</div>
+        <div class="paso resalta">Flyway crea las tablas como migrador; la app recibe solo permisos de filas</div>
+      </div>
+      <p class="sub">Sin las variables (en local) el script no hace nada.</p>
+    </div>
+    <div>
+      <h3>Comprobado en test y prod</h3>
+<pre><code><span class="com">-- ¿quién está conectado?</span>
+ usename        | conexiones
+ ergon_prod_app |         <span class="ok">10</span>
+
+<span class="com">-- como ergon_prod_app</span>
+drop table ratings;
+<span class="mal">ERROR: must be owner of table ratings</span>
+truncate ratings;
+<span class="mal">ERROR: permission denied for table ratings</span>
+
+<span class="com">-- como ergon_prod_migrador</span>
+drop database ergon;
+<span class="mal">ERROR: must be owner of database ergon</span></code></pre>
     </div>
   </div>
 </section>
@@ -867,11 +1033,13 @@ storeFile=/home/&lt;usuario&gt;/upload-keystore.jks</code></pre>
   </ul>
 </section>
 
-<section class="slide">
+<section class="slide hero">
+  <svg class="logo" viewBox="0 0 91 100" aria-hidden="true"><polygon points="45.5,0 91,25 91,75 45.5,100 0,75 0,25" fill="#fff"/><text x="45.5" y="68" text-anchor="middle" font-size="53" font-weight="800" fill="#1565C0" font-family="Inter, sans-serif">E</text></svg>
   <h1>¡<span>Gracias</span>!</h1>
   <p class="sub">¿Preguntas?</p>
 </section>
 
+<div class="marca" aria-hidden="true"><svg viewBox="0 0 91 100"><polygon points="45.5,0 91,25 91,75 45.5,100 0,75 0,25" fill="#1565C0"/><text x="45.5" y="68" text-anchor="middle" font-size="53" font-weight="800" fill="#fff" font-family="Inter, sans-serif">E</text></svg>Ergon</div>
 <div class="controles">
   <button id="ant" aria-label="Anterior">←</button>
   <button id="sig" aria-label="Siguiente">→</button>
@@ -894,6 +1062,7 @@ storeFile=/home/&lt;usuario&gt;/upload-keystore.jks</code></pre>
     document.getElementById('contador').textContent =
       (ponente ? ponente.textContent + ' · ' : '') + (actual + 1) + ' / ' + slides.length;
     document.getElementById('barra').style.width = ((actual + 1) / slides.length * 100) + '%';
+    document.body.classList.toggle('en-hero', slides[actual].classList.contains('hero'));
     history.replaceState(null, '', '#' + (actual + 1));
   }
 
