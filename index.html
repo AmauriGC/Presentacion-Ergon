@@ -1017,8 +1017,8 @@ storeFile=/home/&lt;usuario&gt;/upload-keystore.jks</code></pre>
   <div class="grid">
     <div class="card"><div class="numero">49</div><p>historias de usuario</p></div>
     <div class="card"><div class="numero">364</div><p>casos en el plan de pruebas</p></div>
-    <div class="card"><div class="numero">803</div><p>pruebas automáticas del back</p></div>
-    <div class="card"><div class="numero">908</div><p>pruebas automáticas del front</p></div>
+    <div class="card"><div class="numero">823</div><p>pruebas automáticas del back</p></div>
+    <div class="card"><div class="numero">909</div><p>pruebas automáticas del front</p></div>
   </div>
 </section>
 
@@ -1027,15 +1027,15 @@ storeFile=/home/&lt;usuario&gt;/upload-keystore.jks</code></pre>
   <h2>Pruebas por <span>tipo</span></h2>
   <table style="margin-bottom:28px">
     <tr><th></th><th>Unitarias</th><th>Interfaz</th><th>Integración</th><th>Total</th></tr>
-    <tr><td><strong>Back</strong> · JUnit 5 y Mockito</td><td>624</td><td>—</td><td>179</td><td>803</td></tr>
-    <tr><td><strong>Front</strong> · flutter_test</td><td>537</td><td>371</td><td>—</td><td>908</td></tr>
+    <tr><td><strong>Back</strong> · JUnit 5 y Mockito</td><td>634</td><td>—</td><td>189</td><td>823</td></tr>
+    <tr><td><strong>Front</strong> · flutter_test</td><td>537</td><td>372</td><td>—</td><td>909</td></tr>
     <tr><td><strong>Casos del plan</strong></td><td>86</td><td>129</td><td>149</td><td>364</td></tr>
   </table>
   <ul>
     <li><strong>Unitarias:</strong> una regla aislada con dependencias simuladas (services, DTO, ViewModels).</li>
     <li><strong>Interfaz:</strong> pruebas de widget que revisan textos, botones y navegación (<code>front/test/interfaz/</code>).</li>
-    <li><strong>Integración:</strong> Spring completo contra PostgreSQL, cada clase en su propio esquema con las migraciones de Flyway (135 en clases <code>*IntegracionTest</code>), más 44 de controllers con MockMvc.</li>
-    <li>355 de los 364 casos tienen prueba automática; los otros 9 se revisan a mano en el teléfono (SMS real, cámara, mapa).</li>
+    <li><strong>Integración:</strong> Spring completo contra PostgreSQL, cada clase en su propio esquema con las migraciones de Flyway (145 en clases <code>*IntegracionTest</code>), más 44 de controllers con MockMvc. Cada caso de integración automatizado del plan tiene al menos una.</li>
+    <li>355 de los 364 casos tienen prueba automática; los otros 9 se revisan a mano en el teléfono (SMS real, cámara, mapa). El flujo completo app–back también se prueba a mano: es la demo.</li>
   </ul>
 </section>
 
