@@ -1,0 +1,929 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ergon · Presentación</title>
+<style>
+  :root {
+    --fondo: #0f172a;
+    --tarjeta: #1e293b;
+    --tarjeta2: #273449;
+    --texto: #e2e8f0;
+    --suave: #94a3b8;
+    --acento: #f59e0b;
+    --acento2: #38bdf8;
+    --verde: #34d399;
+    --rojo: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+  }
+  .slide {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 9vh 7vw 10vh;
+    overflow-y: auto;
+    opacity: 0; pointer-events: none;
+    transform: translateX(40px);
+    transition: opacity .4s, transform .4s;
+  }
+  .slide.activa { opacity: 1; pointer-events: auto; transform: none; }
+  .slide.previa { transform: translateX(-40px); }
+  h1 { font-size: clamp(2.5rem, 7vw, 5.5rem); letter-spacing: -.02em; }
+  h2 { font-size: clamp(1.6rem, 3.4vw, 2.6rem); margin-bottom: 3vh; }
+  h2 span, h1 span { color: var(--acento); }
+  h3 { font-size: clamp(1rem, 1.7vw, 1.35rem); margin-bottom: .5em; }
+  p, li { font-size: clamp(.95rem, 1.7vw, 1.35rem); line-height: 1.5; }
+  ul { list-style: none; display: grid; gap: 1.3vh; }
+  li::before { content: "▸ "; color: var(--acento); }
+  small { color: var(--suave); }
+  code {
+    font-family: ui-monospace, "JetBrains Mono", Consolas, monospace;
+    background: var(--tarjeta2); padding: .1em .35em; border-radius: 4px; font-size: .9em;
+  }
+  pre {
+    background: #0b1222; border: 1px solid var(--tarjeta2); border-radius: 10px;
+    padding: 1em 1.2em; overflow-x: auto;
+    font-family: ui-monospace, "JetBrains Mono", Consolas, monospace;
+    font-size: clamp(.7rem, 1.15vw, .95rem); line-height: 1.55; color: #cbd5e1;
+  }
+  pre code { background: none; padding: 0; }
+  pre .ok { color: var(--verde); }
+  pre .com { color: var(--suave); }
+  .sub { color: var(--suave); margin-top: 2vh; }
+  .ponente {
+    position: absolute; top: 3vh; right: 4vw;
+    background: var(--tarjeta); color: var(--acento2);
+    padding: .4em 1em; border-radius: 999px; font-size: clamp(.8rem, 1.3vw, 1rem);
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1.6vw; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5vw; align-items: start; }
+  .card {
+    background: var(--tarjeta); border-radius: 14px; padding: 1.1em 1.2em;
+    border-top: 4px solid var(--acento);
+  }
+  .card.azul { border-top-color: var(--acento2); }
+  .card.verde { border-top-color: var(--verde); }
+  .card p, .card li { font-size: clamp(.85rem, 1.35vw, 1.08rem); color: var(--suave); }
+  .card ul { gap: .5em; }
+  .pasos { display: flex; flex-wrap: wrap; gap: .8vw; align-items: center; }
+  .paso {
+    background: var(--tarjeta); border-radius: 12px; padding: .7em 1em;
+    font-size: clamp(.85rem, 1.5vw, 1.15rem); text-align: center;
+  }
+  .paso.resalta { border: 2px solid var(--acento); }
+  .flecha { color: var(--acento); font-size: 1.4rem; }
+  .numero { font-size: clamp(2.3rem, 5.5vw, 4.2rem); font-weight: 800; color: var(--acento); }
+  table { width: 100%; border-collapse: collapse; font-size: clamp(.8rem, 1.3vw, 1.05rem); }
+  th, td { text-align: left; padding: .55em .8em; border-bottom: 1px solid var(--tarjeta2); }
+  th { color: var(--acento2); font-weight: 600; background: var(--tarjeta); }
+  td:first-child { font-weight: 600; }
+  .agenda li::before { content: none; }
+  .agenda li { display: flex; gap: 1em; }
+  .agenda b { color: var(--acento2); min-width: 7.5em; }
+  .equipo { display: flex; flex-wrap: wrap; gap: .6em; margin-top: 5vh; }
+  .equipo span { background: var(--tarjeta); padding: .4em .9em; border-radius: 999px; color: var(--suave); }
+  .divisor { align-items: flex-start; }
+  .divisor .etiqueta { color: var(--acento2); letter-spacing: .2em; text-transform: uppercase; font-size: .9rem; margin-bottom: 1vh; }
+  .ramas { display: grid; gap: .7em; max-width: 620px; }
+  .rama { display: flex; align-items: center; gap: 1em; }
+  .rama b {
+    min-width: 7em; text-align: center; padding: .45em .8em; border-radius: 8px;
+    background: var(--tarjeta); font-family: ui-monospace, Consolas, monospace;
+  }
+  .rama.prod b { border: 2px solid var(--rojo); }
+  .rama.test b { border: 2px solid var(--acento); }
+  .rama.dev b { border: 2px solid var(--acento2); }
+  .rama.feat b { border: 2px dashed var(--suave); }
+  .rama span { color: var(--suave); font-size: clamp(.85rem, 1.35vw, 1.05rem); }
+  .frase {
+    margin-top: 3vh; padding: 1em 1.3em; border-left: 4px solid var(--acento);
+    background: var(--tarjeta); border-radius: 0 10px 10px 0; font-style: italic;
+  }
+  .barra { position: fixed; left: 0; bottom: 0; height: 5px; background: var(--acento); transition: width .4s; }
+  .contador { position: fixed; right: 2vw; bottom: 2vh; color: var(--suave); font-size: .9rem; }
+  .controles { position: fixed; left: 2vw; bottom: 2vh; display: flex; gap: .5em; z-index: 2; }
+  .controles button {
+    background: var(--tarjeta); color: var(--texto); border: 0; border-radius: 8px;
+    padding: .5em .9em; cursor: pointer; font-size: 1rem;
+  }
+  .controles button:hover { background: #334155; }
+  @media (max-width: 760px) {
+    .dos { grid-template-columns: 1fr; }
+    .slide { padding: 9vh 16px 12vh; justify-content: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ PORTADA ============ -->
+
+<section class="slide">
+  <h1><span>Ergon</span></h1>
+  <p class="sub">Plataforma móvil de servicios técnicos</p>
+  <p class="sub">Integradora 10A · Equipo 2</p>
+  <div class="equipo">
+    <span>Alexandro Cerón</span><span>Cristian Gonzaga</span><span>Roberto Gustavo Mejía</span>
+    <span>Leonardo Mijangos</span><span>Tomás Ramírez</span><span>Viridiana Portilla</span>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Agenda</h2>
+  <ul class="agenda">
+    <li><b>Parte 1</b> La app funcionando: demo en vivo</li>
+    <li><b>Viridiana</b> Demo del cliente</li>
+    <li><b>Gustavo</b> Demo del técnico</li>
+    <li><b>Alexandro y Cristian</b> Demo de moderación y administración</li>
+    <li><b>Parte 2</b> Cómo la construimos</li>
+    <li><b>Leonardo</b> El problema, la solución y las tecnologías</li>
+    <li><b>Alexandro</b> Cómo trabajamos y flujo de Git</li>
+    <li><b>Viridiana</b> Pagos y notificaciones</li>
+    <li><b>Gustavo</b> Ubicación y servicios externos</li>
+    <li><b>Cristian</b> Arquitectura, patrones de diseño y base de datos</li>
+    <li><b>Tomás</b> Ambientes, despliegue, firma del APK, calidad y cierre</li>
+  </ul>
+</section>
+
+<!-- ============ PARTE 1: DEMO ============ -->
+
+<section class="slide divisor">
+  <p class="etiqueta">Parte 1</p>
+  <h1>La app <span>funcionando</span></h1>
+  <p class="sub">Demo en vivo: un celular como cliente y otro como técnico</p>
+</section>
+
+<section class="slide">
+  <h2>Guion de la <span>demo</span></h2>
+  <table>
+    <tr><th>#</th><th>Celular del cliente · Viridiana</th><th>Celular del técnico · Gustavo</th></tr>
+    <tr><td>1</td><td>Inicia sesión</td><td>Muestra su perfil, servicios y radio de cobertura</td></tr>
+    <tr><td>2</td><td>Publica una necesidad con dirección y pin</td><td></td></tr>
+    <tr><td>3</td><td></td><td>La ve en su feed y envía una oferta</td></tr>
+    <tr><td>4</td><td>Recibe el aviso, negocia y acepta</td><td>Recibe la notificación push</td></tr>
+    <tr><td>5</td><td>Paga y comparte el código de inicio</td><td>Ingresa el código y empieza el trabajo</td></tr>
+    <tr><td>6</td><td></td><td>Marca el trabajo como terminado</td></tr>
+    <tr><td>7</td><td>Confirma el término y califica</td><td>Ve su cobro y su calificación</td></tr>
+  </table>
+  <p class="sub">Al final, Alexandro y Cristian muestran la moderación y el panel de administración.</p>
+</section>
+
+<section class="slide">
+  <div class="ponente">Viridiana</div>
+  <h2>Demo · <span>cliente</span></h2>
+  <div class="pasos">
+    <div class="paso">Registro y verificación</div><div class="flecha">→</div>
+    <div class="paso">Publicar necesidad</div><div class="flecha">→</div>
+    <div class="paso">Recibir ofertas</div><div class="flecha">→</div>
+    <div class="paso">Negociar</div><div class="flecha">→</div>
+    <div class="paso">Pagar</div><div class="flecha">→</div>
+    <div class="paso">Confirmar y calificar</div>
+  </div>
+  <p class="sub" style="margin-top:4vh">También puede buscar técnicos, ver su perfil y pedirles un trabajo directo.</p>
+</section>
+
+<section class="slide">
+  <div class="ponente">Gustavo</div>
+  <h2>Demo · <span>técnico</span></h2>
+  <div class="pasos">
+    <div class="paso">Perfil profesional</div><div class="flecha">→</div>
+    <div class="paso">Publicar servicios</div><div class="flecha">→</div>
+    <div class="paso">Feed de necesidades</div><div class="flecha">→</div>
+    <div class="paso">Enviar oferta</div><div class="flecha">→</div>
+    <div class="paso">Negociar</div><div class="flecha">→</div>
+    <div class="paso">Trabajo y cobro</div>
+  </div>
+  <p class="sub" style="margin-top:4vh">Lleva sus trabajos, su historial, su reputación y sus cobros a su CLABE.</p>
+</section>
+
+<section class="slide">
+  <div class="ponente">Alexandro y Cristian</div>
+  <h2>Demo · <span>moderación</span> y <span>administración</span></h2>
+  <div class="dos">
+    <div class="card azul">
+      <h3>Moderador · Alexandro</h3>
+      <ul>
+        <li>Bandeja de cuentas y oficios por verificar.</li>
+        <li>Revisa documentos de identidad y pruebas de oficio.</li>
+        <li>Aprueba, o rechaza indicando los motivos.</li>
+      </ul>
+    </div>
+    <div class="card verde">
+      <h3>Administrador · Cristian</h3>
+      <ul>
+        <li>Catálogo de oficios.</li>
+        <li>Usuarios: ficha, suspensión y reactivación.</li>
+        <li>Reportes entre usuarios y panel de métricas.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PARTE 2 ============ -->
+
+<section class="slide divisor">
+  <p class="etiqueta">Parte 2</p>
+  <h1>Cómo la <span>construimos</span></h1>
+  <p class="sub">El problema, el equipo, la arquitectura y la entrega</p>
+</section>
+
+<!-- Leonardo -->
+
+<section class="slide">
+  <div class="ponente">Leonardo</div>
+  <h2>El <span>problema</span></h2>
+  <ul>
+    <li>Encontrar un técnico confiable depende de recomendaciones de boca en boca.</li>
+    <li>No hay forma de saber si el técnico está verificado ni qué opinan otros clientes.</li>
+    <li>El precio se acuerda sin registro y el pago no tiene ninguna garantía.</li>
+    <li>Los técnicos no tienen un lugar para mostrar su trabajo y conseguir clientes cerca.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="ponente">Leonardo</div>
+  <h2>La <span>solución</span>: cuatro roles</h2>
+  <div class="grid">
+    <div class="card"><h3>Cliente</h3><p>Publica lo que necesita, recibe ofertas, negocia y paga de forma segura.</p></div>
+    <div class="card"><h3>Técnico</h3><p>Muestra sus oficios y servicios, ve necesidades cercanas y oferta.</p></div>
+    <div class="card"><h3>Moderador</h3><p>Verifica identidades y pruebas de oficios antes de que alguien trabaje.</p></div>
+    <div class="card"><h3>Administrador</h3><p>Gestiona el catálogo, los usuarios, los reportes y las métricas.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="ponente">Leonardo</div>
+  <h2><span>Tecnologías</span></h2>
+  <div class="grid">
+    <div class="card azul"><h3>App móvil</h3><p>Flutter (Dart) con MVVM y provider. Mapa con flutter_map.</p></div>
+    <div class="card azul"><h3>API</h3><p>Spring Boot 4 con Java 21, JWT y OpenAPI.</p></div>
+    <div class="card azul"><h3>Datos</h3><p>PostgreSQL 17 con migraciones Flyway.</p></div>
+    <div class="card verde"><h3>Infraestructura</h3><p>Docker, Docker Compose, Jenkins y AWS EC2.</p></div>
+    <div class="card"><h3>Servicios externos</h3><p>Firebase (push), TextBee (SMS), MapTiler y OpenStreetMap (mapas).</p></div>
+    <div class="card"><h3>Equipo</h3><p>GitHub con Projects, Pull Requests y Scrum.</p></div>
+  </div>
+</section>
+
+<!-- Alexandro -->
+
+<section class="slide">
+  <div class="ponente">Alexandro</div>
+  <h2>Cómo <span>trabajamos</span></h2>
+  <ul>
+    <li>Scrum con roles definidos: Product Owner, Scrum Master y desarrolladores.</li>
+    <li>Las historias de usuario son la fuente de verdad, en un tablero de GitHub Projects.</li>
+    <li>Cada historia se divide en tarjetas de back y de front, cada una con su responsable.</li>
+    <li>Se documenta antes de programar: un documento maestro por tema y sus fases.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="ponente">Alexandro</div>
+  <h2>Flujo de <span>Git</span></h2>
+  <div class="dos">
+    <div>
+      <div class="ramas">
+        <div class="rama prod"><b>prod</b><span>Lo que se entrega</span></div>
+        <div class="rama test"><b>test</b><span>Pruebas del equipo (QA)</span></div>
+        <div class="rama dev"><b>develop</b><span>Tronco: aquí se integra todo</span></div>
+        <div class="rama feat"><b>feat/…</b><span>Ramas cortas de trabajo</span></div>
+      </div>
+      <p class="sub">El código sube en un solo sentido y siempre por Pull Request. Las tres ramas de ambiente están protegidas.</p>
+    </div>
+    <div>
+      <h3>Commits convencionales</h3>
+<pre><code>feat(notificaciones): avisa a los técnicos
+fix(back): mapea last4 como char
+docs(despliegue): cierra la llave de firebase
+chore(version): sube el front a 1.2.3+6</code></pre>
+      <ul style="margin-top:2vh">
+        <li>Un cambio lógico por commit.</li>
+        <li>Un tema por PR, con <code>Refs: HU-…</code></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="ponente">Alexandro</div>
+  <h2>Ramas de trabajo y <span>flujo diario</span></h2>
+  <div class="dos">
+    <div>
+      <table>
+        <tr><th>Prefijo</th><th>Uso</th></tr>
+        <tr><td><code>feat/</code></td><td>Funcionalidad nueva</td></tr>
+        <tr><td><code>fix/</code></td><td>Corrección de error</td></tr>
+        <tr><td><code>docs/</code></td><td>Documentación</td></tr>
+        <tr><td><code>refactor/</code></td><td>Cambio interno</td></tr>
+        <tr><td><code>chore/</code></td><td>Config, versión, despliegue</td></tr>
+        <tr><td><code>test/</code></td><td>Solo pruebas</td></tr>
+      </table>
+      <p class="sub">Cortas, en minúsculas y sin acentos, y siempre salen de <code>develop</code>.</p>
+    </div>
+<pre><code><span class="com"># 1. Traer lo último y crear la rama</span>
+git switch develop
+git pull --no-rebase
+git switch -c feat/mi-tema
+
+<span class="com"># 2. Commits pequeños y atómicos</span>
+
+<span class="com"># 3. Antes de subir, traer develop otra vez</span>
+git fetch origin
+git merge origin/develop
+
+<span class="com"># 4. Subir y abrir el PR hacia develop</span>
+git push -u origin feat/mi-tema
+gh pr create --base develop</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="ponente">Alexandro</div>
+  <h2>Ejemplo real: de la rama a <span>producción</span></h2>
+  <div class="pasos">
+    <div class="paso">feat/aviso-edicion-publicacion</div><div class="flecha">→</div>
+    <div class="paso">PR #443<br><small>a develop</small></div><div class="flecha">→</div>
+    <div class="paso">PR #444<br><small>develop a test</small></div><div class="flecha">→</div>
+    <div class="paso resalta">PR #445<br><small>test a prod</small></div>
+  </div>
+  <ul style="margin-top:4vh">
+    <li>Antes de empezar y antes de subir, cada quien trae lo último de <code>develop</code>.</li>
+    <li>Los PR se fusionan con commit de merge y la rama se conserva como historial.</li>
+    <li>Al fusionar en <code>test</code> o <code>prod</code>, Jenkins despliega solo.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="ponente">Alexandro</div>
+  <h2>Reglas de los PR y <span>promoción</span></h2>
+  <div class="dos">
+    <div class="card">
+      <h3>Pull Requests</h3>
+      <ul>
+        <li>Título con formato de commit y <code>Refs: HU-…</code></li>
+        <li>Un tema por PR, que compile y pase las pruebas.</li>
+        <li>Se fusiona con commit de merge; la rama se conserva.</li>
+        <li>Nunca <code>push --force</code> ni <code>rebase</code> en ramas compartidas.</li>
+        <li>Una rama atrasada puede sobreescribir cambios: siempre traer <code>develop</code>.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Promoción entre ambientes</h3>
+<pre><code><span class="com"># develop → test (QA)</span>
+gh pr create --base test --head develop \
+  --title "Promueve develop a test: &lt;tema&gt;"
+
+<span class="com"># test → prod (entrega)</span>
+gh pr create --base prod --head test \
+  --title "Promueve test a prod: &lt;tema&gt;"</code></pre>
+      <p class="sub">Trunk-based con ramas de ambiente: la producción es <code>prod</code>, no <code>main</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Viridiana -->
+
+<section class="slide">
+  <div class="ponente">Viridiana</div>
+  <h2>Pago <span>seguro</span> y avisos</h2>
+  <ul>
+    <li>El pago queda retenido hasta que el trabajo termina (pasarela simulada).</li>
+    <li>Código de inicio: el técnico solo empieza con el código del cliente.</li>
+    <li>Al confirmar el término se libera el pago y ambos se califican.</li>
+    <li>Notificaciones en la app y push en cada paso: ofertas, acuerdos, pagos y ediciones.</li>
+  </ul>
+</section>
+
+<!-- Gustavo -->
+
+<section class="slide">
+  <div class="ponente">Gustavo</div>
+  <h2><span>Ubicación</span> y cobertura</h2>
+  <ul>
+    <li>Cada publicación tiene dirección escrita y pin en el mapa; los dos son obligatorios.</li>
+    <li>El técnico define su ubicación y el radio donde trabaja.</li>
+    <li>El feed solo le muestra necesidades dentro de su cobertura y de sus oficios.</li>
+    <li>Al acordar, la tarjeta de contacto tiene el botón Cómo llegar.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="ponente">Gustavo</div>
+  <h2><span>Servicios externos</span></h2>
+  <div class="grid">
+    <div class="card azul">
+      <h3>MapTiler</h3>
+      <p>Propone la dirección escrita a partir del pin (geocodificación inversa).</p>
+      <p><small>Front · <code>MAPTILER_API_KEY</code> · si falla, se escribe a mano</small></p>
+    </div>
+    <div class="card verde">
+      <h3>TextBee</h3>
+      <p>Envía el código SMS desde un celular Android que sirve de pasarela.</p>
+      <p><small>Back · <code>SMS_PROVEEDOR=textbee</code> · la llave nunca va en la app</small></p>
+    </div>
+    <div class="card">
+      <h3>Firebase (FCM)</h3>
+      <p>Notificaciones push: la app registra su token y el back envía.</p>
+      <p><small>Back envía · front recibe · tabla <code>device_tokens</code></small></p>
+    </div>
+    <div class="card azul">
+      <h3>OpenStreetMap</h3>
+      <p>Dibuja el mapa con <code>flutter_map</code>.</p>
+      <p><small>Front · sin llave</small></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="ponente">Gustavo</div>
+  <h2>MapTiler y TextBee <span>en detalle</span></h2>
+  <div class="dos">
+    <div class="card azul">
+      <h3>MapTiler · dirección desde el pin</h3>
+<pre><code>GET api.maptiler.com/geocoding/{lng},{lat}.json
+    ?key=...&amp;language=es&amp;limit=1</code></pre>
+      <ul>
+        <li>Clase <code>GeocodificacionMapTiler</code>, usada al publicar.</li>
+        <li>Maneja: sin clave, clave inválida (401/403), límite (429) y tiempo de espera.</li>
+        <li>La clave es pública y se limita en el panel de MapTiler.</li>
+        <li>Si falla, el usuario escribe la dirección a mano.</li>
+      </ul>
+    </div>
+    <div class="card verde">
+      <h3>TextBee · código SMS</h3>
+<pre><code>POST api.textbee.dev/api/v1/gateway/send-sms
+     x-api-key: ...</code></pre>
+      <ul>
+        <li>Clase <code>TextBeeSmsService</code>, implementa <code>SmsService</code>.</li>
+        <li>Un celular Android con la app de TextBee envía el SMS desde su SIM.</li>
+        <li>La API key vive solo en el back.</li>
+        <li>En desarrollo: <code>SMS_PROVEEDOR=simulado</code>, código <code>123456</code>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="ponente">Gustavo</div>
+  <h2>Firebase: cómo llega un <span>push</span></h2>
+  <div class="pasos">
+    <div class="paso">1. La app obtiene<br>su token</div><div class="flecha">→</div>
+    <div class="paso">2. El back lo guarda<br><small><code>device_tokens</code></small></div><div class="flecha">→</div>
+    <div class="paso">3. Se crea una<br>notificación</div><div class="flecha">→</div>
+    <div class="paso">4. Evento<br><small><code>NotificacionCreada</code></small></div><div class="flecha">→</div>
+    <div class="paso resalta">5. <code>EnvioPushFcm</code><br><small>envía a Firebase</small></div>
+  </div>
+  <ul style="margin-top:4vh">
+    <li><code>PushListener</code> envía en otro hilo y después de guardar: si Firebase falla, el usuario no lo nota.</li>
+    <li>Los tokens que Firebase marca como inválidos se borran.</li>
+    <li>Sin llave, <code>PushConfig</code> usa <code>EnvioPushInactivo</code>: no hay push, pero la campana funciona igual.</li>
+    <li>La llave <code>firebase.json</code> y el <code>google-services.json</code> no se suben a Git.</li>
+  </ul>
+</section>
+
+<!-- Cristian -->
+
+<section class="slide">
+  <div class="ponente">Cristian</div>
+  <h2><span>Arquitectura</span></h2>
+  <div class="pasos">
+    <div class="paso">App Flutter<br><small>MVVM con provider</small></div>
+    <div class="flecha">⇄</div>
+    <div class="paso">API Spring Boot<br><small>JWT · validación · OpenAPI</small></div>
+    <div class="flecha">⇄</div>
+    <div class="paso">PostgreSQL<br><small>migraciones con Flyway</small></div>
+  </div>
+  <div class="pasos" style="margin-top:3vh">
+    <div class="paso"><small>Firebase · TextBee · MapTiler</small></div>
+  </div>
+  <ul style="margin-top:4vh">
+    <li>La app solo habla con nuestra API; las llaves secretas viven en el back.</li>
+    <li>Tareas programadas para vencimientos y cierre automático de trabajos.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="ponente">Cristian</div>
+  <h2>Patrón del front: <span>MVVM</span></h2>
+  <div class="dos">
+    <div>
+<pre><code>View (Page) ──acciones──▶ ViewModel
+     ▲                        │
+     └──── notifyListeners ───┘
+                              │
+                              ▼
+                     Repositorio ──HTTP──▶ API</code></pre>
+      <p class="sub"><b>Dónde:</b> las 52 pantallas de <code>lib/presentacion/</code>, cada una con su <code>*_page.dart</code> y su <code>*_view_model.dart</code>.</p>
+    </div>
+    <div>
+      <h3>Por qué</h3>
+      <ul>
+        <li>La pantalla no sabe de HTTP ni de reglas: solo dibuja.</li>
+        <li>Cambia el estado y la vista se redibuja sola.</li>
+        <li>Se prueba cada pantalla sin internet, con repositorios en memoria.</li>
+        <li>Todas tienen la misma forma: cualquiera entiende una que no hizo.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="ponente">Cristian</div>
+  <h2>Patrón del back: <span>capas</span></h2>
+  <div class="pasos">
+    <div class="paso">Controller<br><small>HTTP y <code>@Valid</code></small></div><div class="flecha">→</div>
+    <div class="paso">Service<br><small>reglas de negocio</small></div><div class="flecha">→</div>
+    <div class="paso">Repository<br><small>Spring Data JPA</small></div><div class="flecha">→</div>
+    <div class="paso">Entity<br><small>tablas</small></div>
+  </div>
+  <p class="sub" style="margin-top:3vh"><b>Ejemplo:</b> <code>PublicacionController</code> → <code>PublicacionService.editar()</code> → <code>PublicacionRepository</code> → <code>Publicacion</code></p>
+  <p class="sub"><b>Por qué:</b> una responsabilidad por capa. Las reglas no se mezclan con HTTP ni con SQL, y un cambio en una capa no rompe las otras.</p>
+</section>
+
+<section class="slide">
+  <div class="ponente">Cristian</div>
+  <h2><span>Strategy</span> y <span>Adapter</span>: servicios intercambiables</h2>
+  <table>
+    <tr><th>Interfaz</th><th>Implementaciones</th><th>Cómo se elige</th></tr>
+    <tr><td><code>SmsService</code></td><td>TextBee · Simulado</td><td>Variable <code>SMS_PROVEEDOR</code></td></tr>
+    <tr><td><code>EnvioPush</code></td><td>Firebase · Inactivo</td><td>Si existe la llave de Firebase</td></tr>
+    <tr><td><code>PasarelaPago</code></td><td>Simulada</td><td>Lista para una pasarela real</td></tr>
+    <tr><td><code>GeocodificacionServicio</code></td><td>MapTiler</td><td>En <code>main.dart</code> del front</td></tr>
+  </table>
+  <p class="sub"><b>Por qué:</b> el negocio depende de la interfaz, no del proveedor. En desarrollo usamos el simulado y en prod el real, solo cambiando configuración. El adaptador traduce cada API externa a respuestas nuestras.</p>
+</section>
+
+<section class="slide">
+  <div class="ponente">Cristian</div>
+  <h2>Patrones: <span>dónde y por qué</span></h2>
+  <table>
+    <tr><th>Patrón</th><th>Dónde</th><th>Por qué</th></tr>
+    <tr><td>MVVM</td><td>Front, todas las pantallas</td><td>Separar vista y lógica</td></tr>
+    <tr><td>Capas</td><td>Back: controller, service, repository</td><td>Una responsabilidad por capa</td></tr>
+    <tr><td>Strategy</td><td>SMS, push, pagos, geocodificación</td><td>Cambiar de proveedor con configuración</td></tr>
+    <tr><td>Adapter</td><td>TextBee, Firebase, MapTiler</td><td>Aislar las APIs externas</td></tr>
+    <tr><td>Repository</td><td>Back y front</td><td>Datos intercambiables y probables</td></tr>
+    <tr><td>Observer</td><td>ViewModels y evento de push</td><td>Reaccionar sin acoplar; el push no frena al usuario</td></tr>
+    <tr><td>DTO</td><td>API del back</td><td>No exponer entidades</td></tr>
+    <tr><td>Chain of Responsibility</td><td>Filtro JWT</td><td>Seguridad en un solo lugar</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="ponente">Cristian</div>
+  <h2>Más patrones: <span>dónde y por qué</span></h2>
+  <div class="grid">
+    <div class="card azul"><h3>Repository</h3><p><b>Dónde:</b> <code>repository/</code> con <code>JpaRepository</code>; en el front, <code>AuthRepository</code> con su versión HTTP y una en memoria.</p><p><b>Por qué:</b> probar sin base ni servidor.</p></div>
+    <div class="card azul"><h3>Observer</h3><p><b>Dónde:</b> <code>ChangeNotifier</code> en el front; evento <code>NotificacionCreada</code> y <code>PushListener</code> en el back.</p><p><b>Por qué:</b> reaccionar sin acoplar; el push no frena al usuario.</p></div>
+    <div class="card"><h3>DTO</h3><p><b>Dónde:</b> <code>dto/</code>, requests con Bean Validation y records de respuesta.</p><p><b>Por qué:</b> nunca exponer entidades, como el hash de la contraseña.</p></div>
+    <div class="card"><h3>Manejador global</h3><p><b>Dónde:</b> <code>GlobalExceptionHandler</code> y <code>ApiResponse</code>.</p><p><b>Por qué:</b> un solo formato de error en back y front.</p></div>
+    <div class="card verde"><h3>Inyección de dependencias</h3><p><b>Dónde:</b> Spring por constructor; <code>provider</code> en <code>main.dart</code>.</p><p><b>Por qué:</b> desacoplar y usar dobles en pruebas.</p></div>
+    <div class="card verde"><h3>Chain of Responsibility</h3><p><b>Dónde:</b> <code>JwtAuthenticationFilter</code> en Spring Security.</p><p><b>Por qué:</b> validar el JWT en un solo lugar.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="ponente">Cristian</div>
+  <h2><span>Base de datos</span></h2>
+  <div class="dos">
+    <div class="card azul">
+      <h3>PostgreSQL 17 en Docker</h3>
+      <ul>
+        <li>La administramos nosotros (no es un servicio administrado como RDS).</li>
+        <li>Una base por ambiente: <code>ergon-db-test</code> y <code>ergon-db-prod</code>.</li>
+        <li>Datos en un volumen: sobreviven a cada despliegue.</li>
+        <li>No se publica a internet: solo la ve el back por la red interna.</li>
+      </ul>
+    </div>
+    <div class="card verde">
+      <h3>Esquema con Flyway</h3>
+      <ul>
+        <li>25 migraciones versionadas en Git, 24 tablas.</li>
+        <li>Al arrancar aplica solo las que faltan.</li>
+        <li>Hibernate en <code>validate</code>: no cambia tablas, solo revisa.</li>
+        <li>Local, test y prod quedan con el mismo esquema.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="ponente">Cristian</div>
+  <h2>Cómo se <span>gestiona</span> la base</h2>
+  <div class="dos">
+<pre><code><span class="com"># docker-compose.yml (resumen)</span>
+ergon-db:
+  image: postgres:17
+  container_name: ergon-db-${AMBIENTE}
+  volumes:
+    - ergon-db-datos:/var/lib/postgresql/data
+  healthcheck:
+    test: pg_isready -U $POSTGRES_USER -d ergon
+
+ergon-back:
+  depends_on:
+    ergon-db:
+      condition: service_healthy</code></pre>
+    <div>
+      <ul>
+        <li>El back arranca solo cuando la base responde (<code>healthcheck</code>).</li>
+        <li>Flyway registra lo aplicado en <code>flyway_schema_history</code>.</li>
+        <li>Un cambio de tablas siempre es una migración nueva; nunca se edita una aplicada.</li>
+        <li>Usuario y contraseña salen del <code>.env</code> del ambiente (siguiente diapositiva).</li>
+      </ul>
+      <h3 style="margin-top:3vh">Pendiente: respaldos</h3>
+      <p class="sub">No hay respaldos automáticos. A mano:</p>
+<pre><code>docker exec ergon-db-prod pg_dump -U &lt;usuario&gt; ergon &gt; respaldo.sql</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="ponente">Cristian</div>
+  <h2><span>Credenciales</span> de la base</h2>
+  <div class="dos">
+    <div>
+      <table>
+        <tr><th>Ambiente</th><th>Usuario</th><th>Contraseña</th><th>Dónde vive</th></tr>
+        <tr><td>prod</td><td><code>ergon_prod</code></td><td>32 caracteres</td><td>Credencial secreta <code>ergon-env-prod</code> en Jenkins</td></tr>
+        <tr><td>test</td><td><code>ergon_test</code></td><td>32 caracteres</td><td>Credencial secreta <code>ergon-env-test</code> en Jenkins</td></tr>
+        <tr><td>local</td><td>La de cada quien</td><td>La de cada quien</td><td><code>back/.env</code> en su máquina</td></tr>
+      </table>
+      <ul style="margin-top:3vh">
+        <li>No se usa <code>root</code>: cada ambiente tiene su propio usuario y contraseña.</li>
+        <li>Nada de esto está en el repositorio; <code>.env.example</code> trae los campos vacíos.</li>
+        <li>Sin usuario o contraseña, Compose no arranca (<code>Falta DB_USERNAME</code>).</li>
+        <li>La base no se publica a internet: solo la ve el back.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Cómo llegan al contenedor</h3>
+<pre><code><span class="com"># Jenkinsfile</span>
+withCredentials([file(
+    credentialsId: "ergon-env-prod",
+    variable: "ENV_FILE")]) {
+  docker compose --env-file "$ENV_FILE" up -d
+}
+
+<span class="com"># docker-compose.yml</span>
+POSTGRES_USER: ${DB_USERNAME}
+POSTGRES_PASSWORD: ${DB_PASSWORD}</code></pre>
+      <p class="sub"><b>Mejora pendiente:</b> que el back use un usuario con permisos limitados en lugar del dueño de la base.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Tomás -->
+
+<section class="slide">
+  <div class="ponente">Tomás</div>
+  <h2>Configuración de los <span>ambientes</span></h2>
+  <table>
+    <tr><th>Ambiente</th><th>Rama</th><th>Back</th><th>Front</th></tr>
+    <tr><td>dev</td><td><code>develop</code></td><td>Local, puerto 8080</td><td><code>.env</code> · banner DEV</td></tr>
+    <tr><td>test (qa)</td><td><code>test</code></td><td>EC2, puerto 8090</td><td><code>.env.test</code> · banner QA</td></tr>
+    <tr><td>prod</td><td><code>prod</code></td><td>EC2, puerto 8089</td><td><code>.env.prod</code> · sin banner, logs mínimos</td></tr>
+  </table>
+  <ul style="margin-top:3vh">
+    <li>El código es el mismo; solo cambia el archivo <code>.env</code>, que no se sube a Git.</li>
+    <li>Back: <code>application.properties</code> lee variables <code>${DB_URL}</code>, <code>${JWT_SECRET}</code>…</li>
+    <li>Front: <code>--dart-define-from-file</code>, solo con valores públicos.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="ponente">Tomás</div>
+  <h2>Test vs <span>prod</span></h2>
+  <table>
+    <tr><th></th><th>test</th><th>prod</th></tr>
+    <tr><td>Recibe de</td><td><code>develop</code></td><td><code>test</code>, ya probado</td></tr>
+    <tr><td>Job de Jenkins</td><td>Ergon-Test</td><td>Ergon-Prod</td></tr>
+    <tr><td>Contenedores</td><td>ergon-back-test · ergon-db-test</td><td>ergon-back-prod · ergon-db-prod</td></tr>
+    <tr><td>Puerto</td><td>8090</td><td>8089</td></tr>
+    <tr><td>Secretos</td><td>Credencial <code>ergon-env-test</code></td><td>Credencial <code>ergon-env-prod</code></td></tr>
+    <tr><td>APK</td><td>De pruebas</td><td>El de entrega, firmado</td></tr>
+  </table>
+  <p class="sub">No comparten datos: lo que se prueba en test no ensucia prod.</p>
+</section>
+
+<section class="slide">
+  <div class="ponente">Tomás</div>
+  <h2><span>Despliegue</span> automático</h2>
+  <div class="pasos">
+    <div class="paso">PR fusionado<br><small>test o prod</small></div><div class="flecha">→</div>
+    <div class="paso">Webhook<br><small>GitHub</small></div><div class="flecha">→</div>
+    <div class="paso">Jenkins<br><small>Jenkinsfile</small></div><div class="flecha">→</div>
+    <div class="paso">Docker Compose<br><small>back + PostgreSQL</small></div><div class="flecha">→</div>
+    <div class="paso resalta">AWS EC2<br><small>health: UP</small></div>
+  </div>
+  <ul style="margin-top:4vh">
+    <li>Jenkins elige el ambiente por la rama; cualquier otra rama no se despliega.</li>
+    <li>Pasos: montar la llave de Firebase, parar, reconstruir la imagen y levantar.</li>
+    <li>Tarda unos 2 minutos y medio, sin perder datos.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="ponente">Tomás</div>
+  <h2>El pipeline de <span>Jenkins</span></h2>
+  <div class="dos">
+    <div>
+      <table>
+        <tr><th>Etapa</th><th>Qué hace</th></tr>
+        <tr><td>Elegir ambiente</td><td><code>test</code> o <code>prod</code> según la rama; otra rama se rechaza</td></tr>
+        <tr><td>Llave de Firebase</td><td>Copia la credencial secreta al servidor</td></tr>
+        <tr><td>Parar servicios</td><td><code>docker compose down</code></td></tr>
+        <tr><td>Eliminar imagen</td><td>Borra <code>ergon-back:&lt;ambiente&gt;</code></td></tr>
+        <tr><td>Construir imagen</td><td><code>build --no-cache</code></td></tr>
+        <tr><td>Levantar servicios</td><td><code>up -d --force-recreate</code></td></tr>
+      </table>
+    </div>
+    <div>
+      <h3>Cómo se comprueba</h3>
+<pre><code>GET http://&lt;servidor&gt;:8090/ergon-api/actuator/health
+GET http://&lt;servidor&gt;:8089/ergon-api/actuator/health
+<span class="ok">{"status":"UP"}</span></code></pre>
+      <ul style="margin-top:2vh">
+        <li>Cada ambiente es un proyecto de Compose: <code>ergon-test</code> y <code>ergon-prod</code>.</li>
+        <li>La instancia tiene 1.9 GB de RAM: se agregó swap y se limitó la memoria de Java.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="ponente">Tomás</div>
+  <h2>Firma del <span>APK</span></h2>
+  <div class="dos">
+    <div>
+<pre><code><span class="com">$ apksigner verify --verbose --print-certs app-release.apk</span>
+<span class="ok">Verifies</span>
+Verified using v2 scheme: <span class="ok">true</span>
+Number of signers: 1
+Signer #1 certificate DN:
+  <span class="ok">CN=Ergon, OU=UTEZ</span>, O=Ergon, L=Morelos, C=MX
+Signer #1 certificate SHA-256 digest:
+  a6696910...0311489
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 2048</code></pre>
+    </div>
+    <div>
+      <ul>
+        <li><b>Verifies:</b> la firma es válida y nadie modificó el APK.</li>
+        <li><b>CN=Ergon, OU=UTEZ:</b> la llave es del equipo, no la de depuración.</li>
+        <li><b>SHA-256:</b> coincide con la huella de nuestro keystore.</li>
+        <li>El keystore y sus contraseñas nunca se suben a Git.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="ponente">Tomás</div>
+  <h2>Cómo se <span>comprueba</span> la firma</h2>
+  <div class="grid">
+    <div class="card verde">
+      <h3>1. Verificar el APK</h3>
+<pre><code>apksigner verify --verbose \
+  --print-certs app-release.apk</code></pre>
+      <p>Debe decir <code>Verifies</code> y <code>CN=Ergon, OU=UTEZ</code>.</p>
+    </div>
+    <div class="card verde">
+      <h3>2. Huella de la llave</h3>
+<pre><code>keytool -list -v -alias upload \
+  -keystore upload-keystore.jks</code></pre>
+      <p>Su SHA-256 debe ser igual al del APK.</p>
+    </div>
+    <div class="card azul">
+      <h3>3. Comparar con debug</h3>
+<pre><code>apksigner verify --print-certs \
+  app-debug.apk</code></pre>
+      <p>Dice <code>CN=Android Debug</code>: la llave genérica.</p>
+    </div>
+    <div class="card azul">
+      <h3>4. Actualizar</h3>
+<pre><code>adb install -r app-release.apk</code></pre>
+      <p>Actualiza con la misma firma; con otra llave falla con <code>INSTALL_FAILED_UPDATE_INCOMPATIBLE</code>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="ponente">Tomás</div>
+  <h2>Cómo se <span>firma</span></h2>
+  <div class="dos">
+    <div>
+      <h3>1. La llave se generó una sola vez</h3>
+<pre><code>keytool -genkey -v -keystore upload-keystore.jks \
+  -keyalg RSA -keysize 2048 -validity 10000 \
+  -alias upload</code></pre>
+      <h3 style="margin-top:2vh">2. <code>android/key.properties</code></h3>
+<pre><code>storePassword=********
+keyPassword=********
+keyAlias=upload
+storeFile=/home/&lt;usuario&gt;/upload-keystore.jks</code></pre>
+    </div>
+    <div>
+      <h3>3. Gradle firma al compilar</h3>
+<pre><code>buildTypes {
+  release {
+    signingConfig = signingConfigs
+      .getByName(if (firmaRelease) "release"
+                 else "debug")
+  }
+}</code></pre>
+<pre style="margin-top:1.5vh"><code>flutter build apk --release \
+  --dart-define-from-file=.env.prod</code></pre>
+      <p class="sub">El keystore y <code>key.properties</code> no se suben a Git. Sin ellos, Gradle firma con la llave de depuración y avisa.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="ponente">Tomás</div>
+  <h2><span>Calidad</span> en números</h2>
+  <div class="grid">
+    <div class="card"><div class="numero">49</div><p>historias de usuario</p></div>
+    <div class="card"><div class="numero">364</div><p>casos en el plan de pruebas</p></div>
+    <div class="card"><div class="numero">801</div><p>pruebas automáticas del back</p></div>
+    <div class="card"><div class="numero">909</div><p>pruebas automáticas del front</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="ponente">Tomás</div>
+  <h2>Lecciones y <span>trabajo futuro</span></h2>
+  <ul>
+    <li>Documentar antes de programar nos ayudó a no perder el alcance.</li>
+    <li>Pull Requests y ambientes separados evitaron romper lo que ya funcionaba.</li>
+    <li>Futuro: pasarela de pago real y respaldos automáticos de la base.</li>
+    <li>Futuro: HTTPS con dominio propio y publicar la app en la tienda.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h1>¡<span>Gracias</span>!</h1>
+  <p class="sub">¿Preguntas?</p>
+</section>
+
+<div class="controles">
+  <button id="ant" aria-label="Anterior">←</button>
+  <button id="sig" aria-label="Siguiente">→</button>
+  <button id="full" aria-label="Pantalla completa">⛶</button>
+</div>
+<div class="contador" id="contador"></div>
+<div class="barra" id="barra"></div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  let actual = 0;
+
+  function mostrar(i) {
+    actual = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, n) => {
+      s.classList.toggle('activa', n === actual);
+      s.classList.toggle('previa', n < actual);
+    });
+    const ponente = slides[actual].querySelector('.ponente');
+    document.getElementById('contador').textContent =
+      (ponente ? ponente.textContent + ' · ' : '') + (actual + 1) + ' / ' + slides.length;
+    document.getElementById('barra').style.width = ((actual + 1) / slides.length * 100) + '%';
+    history.replaceState(null, '', '#' + (actual + 1));
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) mostrar(actual + 1);
+    if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) mostrar(actual - 1);
+    if (e.key === 'Home') mostrar(0);
+    if (e.key === 'End') mostrar(slides.length - 1);
+    if (e.key === 'f') pantallaCompleta();
+  });
+
+  let inicioX = null;
+  document.addEventListener('touchstart', e => { inicioX = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    if (inicioX === null) return;
+    const dx = e.changedTouches[0].clientX - inicioX;
+    if (Math.abs(dx) > 50) mostrar(actual + (dx < 0 ? 1 : -1));
+    inicioX = null;
+  });
+
+  function pantallaCompleta() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }
+
+  document.getElementById('ant').onclick = () => mostrar(actual - 1);
+  document.getElementById('sig').onclick = () => mostrar(actual + 1);
+  document.getElementById('full').onclick = pantallaCompleta;
+
+  mostrar((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>
