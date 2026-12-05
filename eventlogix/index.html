@@ -1,0 +1,1633 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EventLogix · Guía de estudio del equipo</title>
+<meta name="description" content="Guía de estudio del equipo EventLogix: el problema, cómo funciona cada módulo y para qué sirve cada pieza.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 24'%3E%3Cpath d='M3 2h26a2 2 0 0 1 2 2v5a3 3 0 0 0 0 6v5a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-5a3 3 0 0 0 0-6V4a2 2 0 0 1 2-2z' fill='%234F46E5'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --indigo-900: #1E1B4B;
+    --indigo-osc: #3730A3;
+    --indigo: #4F46E5;
+    --indigo-claro: #818CF8;
+    --indigo-suave: #EEF2FF;
+    --violeta: #7C3AED;
+    --ambar: #F59E0B;
+    --ambar-osc: #B45309;
+    --ambar-suave: #FEF3C7;
+    --teal: #0F766E;
+    --teal-claro: #14B8A6;
+    --teal-suave: #CCFBF1;
+    --rosa: #DB2777;
+    --rosa-suave: #FCE7F3;
+    --rojo: #DC2626;
+    --rojo-suave: #FEE2E2;
+    --verde: #15803D;
+    --verde-suave: #DCFCE7;
+    --fondo: #F7F7FB;
+    --tarjeta: #FFFFFF;
+    --borde: #E4E4EF;
+    --texto: #111827;
+    --suave: #4B5563;
+    --codigo: #15133A;
+    --sombra: 0 8px 24px rgba(30, 27, 75, .08), 0 1px 3px rgba(30, 27, 75, .06);
+    /* Dueños de módulo */
+    --m1: var(--indigo);
+    --m2: var(--teal-claro);
+    --m3: var(--ambar);
+    --m4: var(--rosa);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--fondo); color: var(--texto);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+  }
+
+  /* ---------- Diapositivas ---------- */
+  .slide {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 11vh 7vw 10vh;
+    overflow-y: auto;
+    opacity: 0; pointer-events: none;
+    transform: translateY(24px);
+    transition: opacity .45s ease, transform .45s ease;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(79, 70, 229, .13) 1px, transparent 0) 0 0 / 26px 26px,
+      var(--fondo);
+  }
+  .slide.activa { opacity: 1; pointer-events: auto; transform: none; }
+  .slide.previa { transform: translateY(-24px); }
+
+  h1, h2, .numero, .kpi b { font-family: "Space Grotesk", "Inter", sans-serif; }
+  h1 { font-size: clamp(2.8rem, 7.5vw, 6rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.02; }
+  h2 {
+    font-size: clamp(1.6rem, 3.3vw, 2.6rem); font-weight: 700; letter-spacing: -.02em;
+    margin-bottom: 3.4vh;
+  }
+  h2::before {
+    content: ""; display: inline-block; vertical-align: -.12em; margin-right: .5em; width: .42em; height: .95em; border-radius: 4px;
+    background: linear-gradient(180deg, var(--indigo), var(--violeta));
+  }
+  h2 span { color: var(--indigo); }
+  h3 { font-size: clamp(1rem, 1.6vw, 1.25rem); font-weight: 700; margin-bottom: .45em; color: var(--indigo-900); }
+  p, li { font-size: clamp(.95rem, 1.6vw, 1.25rem); line-height: 1.55; }
+  ul { list-style: none; display: grid; gap: 1.1vh; }
+  li { position: relative; padding-left: 1.25em; }
+  li::before {
+    content: ""; position: absolute; left: 0; top: .6em; width: .55em; height: .55em;
+    border-radius: 2px; background: var(--ambar); transform: rotate(45deg);
+  }
+  b { color: var(--indigo-900); }
+  small { color: var(--suave); }
+  code {
+    font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    background: var(--indigo-suave); color: var(--indigo-osc);
+    padding: .08em .38em; border-radius: 5px; font-size: .86em;
+  }
+  pre {
+    background: var(--codigo); border-radius: 14px; padding: 1em 1.2em; overflow-x: auto;
+    font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    font-size: clamp(.68rem, 1.08vw, .9rem); line-height: 1.65; color: #E0E0FF;
+    box-shadow: var(--sombra); border-left: 4px solid var(--ambar);
+  }
+  pre code { background: none; padding: 0; color: inherit; font-size: 1em; }
+  code, pre { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+  pre .com { color: #9C9CD9; }
+  pre .ok { color: #86EFAC; font-weight: 600; }
+  pre .key { color: #FCD34D; }
+  .sub { color: var(--suave); margin-top: 2vh; max-width: 52em; }
+  .lead { font-size: clamp(1.05rem, 2vw, 1.5rem); color: var(--suave); max-width: 46em; margin-bottom: 3vh; line-height: 1.5; }
+
+  /* ---------- Bloques ---------- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.4vw; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4vw; align-items: start; }
+  .tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6vw; align-items: start; }
+  .card {
+    background: var(--tarjeta); border-radius: 16px; padding: 1.1em 1.2em;
+    border: 1px solid var(--borde); box-shadow: var(--sombra);
+    position: relative; overflow: hidden;
+  }
+  .card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--indigo); }
+  .card.ambar::before { background: var(--ambar); }
+  .card.teal::before { background: var(--teal-claro); }
+  .card.rosa::before { background: var(--rosa); }
+  .card.rojo::before { background: var(--rojo); }
+  .card.verde::before { background: var(--verde); }
+  .card p, .card li { font-size: clamp(.84rem, 1.25vw, 1.02rem); color: var(--suave); }
+  .card ul { gap: .45em; }
+  .card .icono { font-size: 1.6rem; margin-bottom: .3em; display: block; }
+  .chip {
+    display: inline-flex; align-items: center; gap: .4em; padding: .25em .75em; border-radius: 999px;
+    font-size: clamp(.72rem, 1.05vw, .88rem); font-weight: 600; background: var(--indigo-suave); color: var(--indigo-osc);
+    white-space: nowrap;
+  }
+  .chip.ambar { background: var(--ambar-suave); color: var(--ambar-osc); }
+  .chip.teal { background: var(--teal-suave); color: var(--teal); }
+  .chip.rosa { background: var(--rosa-suave); color: var(--rosa); }
+  .chip.rojo { background: var(--rojo-suave); color: var(--rojo); }
+  .chip.verde { background: var(--verde-suave); color: var(--verde); }
+  .chips { display: flex; flex-wrap: wrap; gap: .45em; margin-top: .7em; }
+  .frase {
+    margin-top: 3vh; padding: 1em 1.3em; border-left: 4px solid var(--ambar);
+    background: var(--ambar-suave); border-radius: 0 12px 12px 0; color: var(--texto);
+  }
+  .nota { margin-top: 2.4vh; color: var(--suave); font-size: clamp(.85rem, 1.25vw, 1rem); }
+
+  /* Tablas */
+  table {
+    width: 100%; border-collapse: separate; border-spacing: 0; background: var(--tarjeta);
+    border: 1px solid var(--borde); border-radius: 14px; overflow: hidden; box-shadow: var(--sombra);
+    font-size: clamp(.76rem, 1.2vw, 1rem);
+  }
+  th, td { text-align: left; padding: .6em .85em; border-bottom: 1px solid var(--borde); vertical-align: top; }
+  th { color: #fff; font-weight: 600; background: var(--indigo-900); }
+  tr:last-child td { border-bottom: 0; }
+  tr:nth-child(even) td { background: #FAFAFF; }
+  td:first-child { font-weight: 600; color: var(--indigo-900); white-space: nowrap; }
+
+  /* Pasos */
+  .pasos { display: flex; flex-wrap: wrap; gap: .7vw; align-items: center; }
+  .paso {
+    background: var(--tarjeta); border: 1px solid var(--borde); box-shadow: var(--sombra);
+    border-radius: 12px; padding: .65em .95em; font-weight: 600; text-align: center;
+    font-size: clamp(.8rem, 1.35vw, 1.05rem);
+  }
+  .paso small { display: block; font-weight: 400; font-size: .82em; }
+  .paso.resalta { border: 2px solid var(--ambar); background: var(--ambar-suave); }
+  .paso.ok { border: 2px solid var(--verde); background: var(--verde-suave); }
+  .flecha { color: var(--ambar); font-size: 1.3rem; font-weight: 700; }
+
+  /* KPIs */
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1.2vw; }
+  .kpi { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 16px; padding: 1em 1.1em; box-shadow: var(--sombra); }
+  .kpi b { display: block; font-size: clamp(2rem, 4.6vw, 3.6rem); line-height: 1; color: var(--indigo); letter-spacing: -.03em; }
+  .kpi span { color: var(--suave); font-size: clamp(.8rem, 1.2vw, 1rem); }
+
+  /* Agenda */
+  .agenda { counter-reset: parte; gap: 1.6vh; max-width: 54em; }
+  .agenda li { padding: .9em 1.1em .9em 4.2em; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px; box-shadow: var(--sombra); }
+  .agenda li::before {
+    counter-increment: parte; content: counter(parte);
+    transform: none; top: 50%; left: 1em; translate: 0 -50%; width: 2.1em; height: 2.1em; border-radius: 10px;
+    display: grid; place-items: center; color: #fff; font-weight: 700; font-family: "Space Grotesk", sans-serif;
+    background: linear-gradient(135deg, var(--indigo), var(--violeta));
+  }
+  .agenda small { display: block; }
+
+  /* Módulos */
+  .modulo { border-top: 6px solid var(--m1); }
+  .modulo::before { display: none; }
+  .modulo.m2 { border-top-color: var(--m2); }
+  .modulo.m3 { border-top-color: var(--m3); }
+  .modulo.m4 { border-top-color: var(--m4); }
+  .modulo .quien { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: clamp(1rem, 1.6vw, 1.25rem); color: var(--texto); }
+  .modulo .num { font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: var(--suave); font-weight: 700; }
+  .modulo code { font-size: .78em; }
+  .modulo .archivos { display: flex; flex-wrap: wrap; gap: .3em; margin-top: .7em; }
+
+  /* Arquitectura */
+  .arq { display: grid; grid-template-columns: 1fr 210px; gap: 1.4vw; align-items: stretch; }
+  .capas { display: grid; gap: .9vh; }
+  .capa { display: grid; grid-template-columns: 8.5em 1fr; gap: .8em; align-items: center; }
+  .capa > span { font-size: clamp(.72rem, 1.05vw, .85rem); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--suave); }
+  .cajas { display: flex; flex-wrap: wrap; gap: .5em; }
+  .caja {
+    flex: 1 1 auto; text-align: center; background: var(--tarjeta); border: 1px solid var(--borde);
+    border-left: 5px solid var(--m1); border-radius: 10px; padding: .55em .7em; box-shadow: var(--sombra);
+    font-size: clamp(.78rem, 1.2vw, .98rem); font-weight: 600;
+  }
+  .caja small { display: block; font-weight: 400; font-size: .8em; }
+  .caja.m2 { border-left-color: var(--m2); }
+  .caja.m3 { border-left-color: var(--m3); }
+  .caja.m4 { border-left-color: var(--m4); }
+  .caja.nav { border-left-color: #9CA3AF; background: #F3F4F6; }
+  .lateral { display: grid; gap: .9vh; grid-template-rows: 1fr auto 1fr; }
+  .lateral .caja { display: grid; place-items: center; }
+  .lateral .flecha { text-align: center; }
+  .leyenda { display: flex; flex-wrap: wrap; gap: 1.2em; margin-top: 2.4vh; font-size: clamp(.78rem, 1.1vw, .92rem); color: var(--suave); }
+  .leyenda i { display: inline-block; width: .9em; height: .9em; border-radius: 3px; margin-right: .35em; vertical-align: -.1em; }
+
+  /* Estados */
+  .estados { display: flex; flex-wrap: wrap; align-items: center; gap: .8vw; margin-top: 2.6vh; }
+  .estado { border-radius: 12px; padding: .6em 1em; font-weight: 600; box-shadow: var(--sombra); font-family: "JetBrains Mono", monospace; font-size: clamp(.78rem, 1.15vw, .95rem); }
+  .estado.pend { background: var(--ambar-suave); color: var(--ambar-osc); border: 1px solid #FDE68A; }
+  .estado.sinc { background: var(--verde-suave); color: var(--verde); border: 1px solid #BBF7D0; }
+  .estado.dup { background: var(--rojo-suave); color: var(--rojo); border: 1px solid #FECACA; }
+
+  /* Ramas */
+  .ramas { display: grid; gap: 1.2vh; }
+  .rama { display: grid; grid-template-columns: 8.5em 1fr; align-items: center; gap: 1em; }
+  .rama b {
+    text-align: center; padding: .5em .8em; border-radius: 10px; color: var(--texto); background: var(--tarjeta);
+    box-shadow: var(--sombra); font-family: "JetBrains Mono", Consolas, monospace; font-size: clamp(.82rem, 1.25vw, 1rem);
+  }
+  .rama.prod b { border: 2px solid var(--rojo); }
+  .rama.main b { border: 2px solid var(--verde); }
+  .rama.dev b { border: 2px solid var(--indigo); background: var(--indigo-suave); }
+  .rama.feat b { border: 2px dashed var(--suave); }
+  .rama span { color: var(--suave); font-size: clamp(.85rem, 1.3vw, 1.05rem); }
+
+  /* Tablero kanban */
+  .kanban { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1vw; }
+  .col { background: #EFEFF7; border-radius: 14px; padding: .7em; min-height: 26vh; }
+  .col h4 { font-size: clamp(.78rem, 1.1vw, .92rem); text-transform: uppercase; letter-spacing: .08em; color: var(--suave); margin-bottom: .6em; }
+  .tarjeta {
+    background: var(--tarjeta); border-radius: 10px; padding: .55em .7em; margin-bottom: .5em; box-shadow: var(--sombra);
+    font-size: clamp(.72rem, 1.05vw, .88rem); border-left: 4px solid var(--m1);
+  }
+  .tarjeta.m2 { border-left-color: var(--m2); }
+  .tarjeta.m3 { border-left-color: var(--m3); }
+  .tarjeta.m4 { border-left-color: var(--m4); }
+  .tarjeta small { display: block; margin-top: .2em; }
+
+  /* Línea de tiempo */
+  .timeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1vw; position: relative; }
+  .timeline::before { content: ""; position: absolute; left: 2%; right: 2%; top: 1.15em; height: 3px; background: linear-gradient(90deg, var(--indigo), var(--violeta), var(--ambar)); border-radius: 2px; }
+  .fase { position: relative; padding-top: 3em; }
+  .fase::before {
+    content: attr(data-n); position: absolute; top: 0; left: 0; width: 2.3em; height: 2.3em; border-radius: 50%;
+    display: grid; place-items: center; background: var(--tarjeta); border: 3px solid var(--indigo); color: var(--indigo);
+    font-weight: 700; font-family: "Space Grotesk", sans-serif; box-shadow: var(--sombra);
+  }
+  .fase.ahora::before { background: var(--ambar); border-color: var(--ambar); color: #fff; }
+  .fase h3 { margin-bottom: .3em; }
+  .fase p { font-size: clamp(.8rem, 1.15vw, .95rem); color: var(--suave); }
+
+  /* Checklist */
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 1vh 2vw; }
+  .checks li { padding-left: 1.8em; }
+  .checks li::before {
+    content: "✓"; transform: none; background: var(--verde-suave); color: var(--verde); width: 1.25em; height: 1.25em;
+    top: .18em; border-radius: 6px; display: grid; place-items: center; font-size: .85em; font-weight: 700;
+  }
+
+  /* ---------- Portadas ---------- */
+  .hero {
+    color: #fff; align-items: flex-start;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255, 255, 255, .12) 1px, transparent 0) 0 0 / 26px 26px,
+      radial-gradient(ellipse at 85% 20%, rgba(245, 158, 11, .28), transparent 50%),
+      linear-gradient(135deg, var(--indigo-900) 0%, var(--indigo-osc) 50%, var(--violeta) 100%);
+  }
+  .hero h1 { color: #fff; max-width: 11em; }
+  .hero h1 span { color: var(--ambar); }
+  .hero .sub { color: rgba(255, 255, 255, .85); }
+  .hero .etiqueta { color: #FCD34D; letter-spacing: .24em; text-transform: uppercase; font-weight: 700; font-size: .95rem; margin-bottom: 1.6vh; }
+  .hero .equipo { display: flex; flex-wrap: wrap; gap: .6em; margin-top: 5vh; max-width: 46em; }
+  .hero .equipo span {
+    background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .24);
+    padding: .42em 1em; border-radius: 999px; color: #fff; font-size: clamp(.8rem, 1.2vw, .98rem);
+  }
+  .hero .equipo span i { display: inline-block; width: .6em; height: .6em; border-radius: 50%; margin-right: .45em; }
+  .hero .links { display: grid; gap: .7em; margin-top: 4vh; }
+  .hero .links a { color: #fff; text-decoration: none; font-family: "JetBrains Mono", monospace; font-size: clamp(.8rem, 1.3vw, 1.05rem); border-bottom: 1px dashed rgba(255,255,255,.4); justify-self: start; }
+  .hero .links a:hover { color: var(--ambar); }
+  .gafete {
+    position: absolute; right: 7vw; top: 50%; translate: 0 -50%;
+    width: clamp(180px, 22vw, 320px); height: auto;
+    filter: drop-shadow(0 24px 40px rgba(0, 0, 0, .35));
+    animation: balanceo 6s ease-in-out infinite; transform-origin: 50% 0;
+  }
+  @keyframes balanceo { 0%, 100% { rotate: -2.5deg; } 50% { rotate: 2.5deg; } }
+  @media (prefers-reduced-motion: reduce) { .gafete { animation: none; } .slide { transition: none; } }
+
+  /* ---------- Marco fijo ---------- */
+  .marca {
+    position: fixed; top: 3.2vh; left: 4vw; z-index: 3; display: flex; align-items: center; gap: .55em;
+    font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.05rem; color: var(--indigo-900);
+    transition: opacity .3s;
+  }
+  .marca svg { width: 28px; height: auto; }
+  body.en-hero .marca { opacity: 0; }
+  .seccion {
+    position: fixed; top: 3.2vh; right: 4vw; z-index: 3;
+    background: var(--tarjeta); color: var(--indigo-osc); border: 1px solid var(--borde); box-shadow: var(--sombra);
+    padding: .35em 1em; border-radius: 999px; font-weight: 600; font-size: clamp(.75rem, 1.15vw, .92rem);
+    transition: opacity .3s;
+  }
+  body.en-hero .seccion { opacity: 0; }
+  .barra { position: fixed; left: 0; bottom: 0; height: 5px; z-index: 3; background: linear-gradient(90deg, var(--indigo), var(--violeta), var(--ambar)); transition: width .4s; }
+  .contador { position: fixed; right: 2vw; bottom: 2vh; color: var(--suave); font-size: .9rem; font-weight: 500; z-index: 3; }
+  body.en-hero .contador { color: rgba(255, 255, 255, .8); }
+  .controles { position: fixed; left: 2vw; bottom: 2vh; display: flex; gap: .5em; z-index: 3; }
+  .controles button {
+    background: var(--tarjeta); color: var(--indigo); border: 1px solid var(--borde); border-radius: 10px;
+    padding: .5em .9em; cursor: pointer; font-size: 1rem; box-shadow: var(--sombra);
+  }
+  .controles button:hover { background: var(--indigo-suave); }
+
+  @media (max-width: 860px) {
+    .dos, .tres, .arq, .checks { grid-template-columns: 1fr; }
+    .kanban { grid-template-columns: 1fr 1fr; }
+    .timeline { grid-template-columns: 1fr; gap: 2vh; }
+    .timeline::before { display: none; }
+    .slide { padding: 10vh 16px 12vh; justify-content: flex-start; }
+    .marca { left: 16px; }
+    .seccion { display: none; }
+    .gafete { display: none; }
+    .capa, .rama { grid-template-columns: 1fr; gap: .3em; }
+    td:first-child { white-space: normal; }
+  }
+
+  /* ---------- Guía de estudio ---------- */
+  .concepto {
+    background: var(--indigo-suave); border: 1px dashed var(--indigo-claro); border-radius: 14px;
+    padding: .9em 1.1em; font-size: clamp(.88rem, 1.3vw, 1.05rem);
+  }
+  .concepto p, .concepto li { font-size: inherit; color: var(--texto); }
+  .concepto .tit { font-weight: 700; color: var(--indigo-osc); margin-bottom: .35em; }
+  .concepto ul { gap: .35em; }
+  kbd {
+    font-family: "JetBrains Mono", monospace; font-size: .85em; background: var(--tarjeta);
+    border: 1px solid var(--borde); border-bottom-width: 3px; border-radius: 6px; padding: .05em .45em;
+  }
+  .repaso { display: grid; gap: 1.2vh; max-width: 62em; }
+  .repaso details {
+    background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px;
+    padding: .75em 1.1em; box-shadow: var(--sombra); transition: border-color .2s;
+  }
+  .repaso details[open] { border-color: var(--verde); }
+  .repaso summary {
+    cursor: pointer; list-style: none; font-weight: 600; display: block; padding-left: 2.2em; position: relative;
+    font-size: clamp(.92rem, 1.45vw, 1.12rem);
+  }
+  .repaso summary::-webkit-details-marker { display: none; }
+  .repaso summary::before {
+    content: "?"; position: absolute; left: 0; top: -.1em; width: 1.5em; height: 1.5em; border-radius: 8px; display: grid; place-items: center;
+    background: var(--ambar-suave); color: var(--ambar-osc); font-weight: 800; font-size: .9em;
+  }
+  .repaso details[open] summary::before { content: "✓"; background: var(--verde-suave); color: var(--verde); }
+  .repaso details p { margin: .55em 0 0 2.2em; color: var(--suave); font-size: clamp(.88rem, 1.3vw, 1.04rem); }
+  .seccion { display: flex; align-items: center; gap: .5em; }
+  .seccion.con-ponente::before { content: "🎤"; }
+  .seccion[data-m="1"] { border-color: var(--m1); color: var(--indigo-osc); }
+  .seccion[data-m="2"] { border-color: var(--m2); color: var(--teal); }
+  .seccion[data-m="3"] { border-color: var(--m3); color: var(--ambar-osc); }
+  .seccion[data-m="4"] { border-color: var(--m4); color: var(--rosa); }
+  .seccion[data-m] { border-width: 2px; }
+  .seccion[data-m=""] { border-width: 1px; }
+  .hero .etiqueta + h1 + .sub code { background: rgba(255,255,255,.15); color: #fff; }
+  .agenda .chip { vertical-align: .1em; }
+  .lateral { grid-template-rows: auto auto auto; align-content: center; }
+</style>
+
+</head>
+<body>
+
+<!-- ======================================================
+     PORTADA
+     ====================================================== -->
+
+<section class="slide hero" data-parte="Inicio">
+  <p class="etiqueta">Guía de estudio del equipo</p>
+  <h1>Event<span>Logix</span></h1>
+  <p class="sub">Qué problema resolvemos, cómo funciona cada pieza y para qué sirve.<br>Cada quien explica su parte, en el orden en que se construye.</p>
+  <div class="equipo">
+    <span><i style="background:var(--m1)"></i>Francisco Cereth</span>
+    <span><i style="background:var(--m2)"></i>Maximiliano Torres</span>
+    <span><i style="background:var(--m3)"></i>Cristian Gonzaga</span>
+    <span><i style="background:var(--m4)"></i>Viridiana Portilla</span>
+  </div>
+  <svg class="gafete" viewBox="0 0 220 330" aria-hidden="true">
+    <path d="M86 0 L100 92 M134 0 L120 92" stroke="#F59E0B" stroke-width="12" stroke-linecap="round"/>
+    <rect x="92" y="84" width="36" height="26" rx="6" fill="#CBD5E1"/>
+    <rect x="98" y="92" width="24" height="6" rx="3" fill="#94A3B8"/>
+    <rect x="10" y="104" width="200" height="222" rx="18" fill="#fff"/>
+    <path d="M10 122a18 18 0 0 1 18-18h164a18 18 0 0 1 18 18v28H10z" fill="#4F46E5"/>
+    <text x="110" y="134" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#fff" letter-spacing="2">EVENTLOGIX</text>
+    <circle cx="62" cy="196" r="30" fill="#EEF2FF"/>
+    <circle cx="62" cy="188" r="11" fill="#818CF8"/>
+    <path d="M42 215a20 16 0 0 1 40 0" fill="#818CF8"/>
+    <rect x="104" y="174" width="88" height="11" rx="5" fill="#1E1B4B"/>
+    <rect x="104" y="194" width="62" height="9" rx="4.5" fill="#CBD5E1"/>
+    <rect x="104" y="212" width="46" height="18" rx="9" fill="#FEF3C7"/>
+    <text x="127" y="225" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#B45309">VIP</text>
+    <g fill="#1E1B4B">
+      <rect x="28" y="246" width="18" height="18"/><rect x="31" y="249" width="12" height="12" fill="#fff"/><rect x="34" y="252" width="6" height="6"/>
+      <rect x="28" y="284" width="18" height="18"/><rect x="31" y="287" width="12" height="12" fill="#fff"/><rect x="34" y="290" width="6" height="6"/>
+      <rect x="66" y="246" width="18" height="18"/><rect x="69" y="249" width="12" height="12" fill="#fff"/><rect x="72" y="252" width="6" height="6"/>
+      <rect x="50" y="250" width="6" height="6"/><rect x="56" y="262" width="6" height="6"/><rect x="50" y="272" width="6" height="6"/>
+      <rect x="62" y="278" width="6" height="6"/><rect x="74" y="270" width="6" height="6"/><rect x="56" y="290" width="6" height="6"/>
+      <rect x="70" y="288" width="6" height="6"/><rect x="78" y="296" width="6" height="6"/><rect x="50" y="296" width="6" height="6"/>
+    </g>
+    <text x="104" y="262" font-family="JetBrains Mono, monospace" font-size="10" fill="#4B5563">FOLIO</text>
+    <text x="104" y="280" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600" fill="#1E1B4B">CHK-0427</text>
+    <rect x="104" y="290" width="88" height="16" rx="8" fill="#DCFCE7"/>
+    <text x="148" y="302" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#15803D">✓ ACCESO OK</text>
+  </svg>
+</section>
+
+<section class="slide" data-parte="Inicio">
+  <h2>Cómo usar <span>esta guía</span></h2>
+  <div class="dos">
+    <ul>
+      <li><b>No es para el profe:</b> es para que los 4 entendamos <b>todo</b> el proyecto, no solo nuestra parte.</li>
+      <li><b>Cada quien explica su parte</b> al equipo. Arriba a la derecha aparece quién la expone.</li>
+      <li>El orden es el mismo en que <b>se construye</b>: cada parte usa lo de la anterior.</li>
+      <li>Al final de cada parte hay un <b>repaso</b>: haz clic en cada pregunta para ver la respuesta.</li>
+      <li>En la defensa, el profe puede preguntarle a cualquiera sobre <b>cualquier</b> parte.</li>
+    </ul>
+    <div class="concepto">
+      <p class="tit">💡 Atajos</p>
+      <p><kbd>→</kbd> / <kbd>←</kbd> avanzar y regresar · <kbd>F</kbd> pantalla completa · <kbd>Esc</kbd> volver al selector · en el celular, desliza.</p>
+      <p style="margin-top:.8em">El número de la diapositiva queda en la URL (<code>#12</code>): puedes mandar el enlace exacto al grupo.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-parte="Inicio">
+  <h2>El orden <span>de la guía</span></h2>
+  <ul class="agenda">
+    <li><b>El proyecto</b> · <span class="chip">Todos</span><small>El problema, la solución, qué es una PWA, las reglas y el mapa de piezas</small></li>
+    <li><b>Organización y despliegue</b> · <span class="chip ambar">Cristian</span><small>Repo, ramas, flujo de Git, Project y dónde se publica. Es lo primero que se hizo</small></li>
+    <li><b>La base: App Shell, Service Worker y caché</b> · <span class="chip">Francisco</span><small>Sin esto la app ni abre sin internet</small></li>
+    <li><b>La memoria: IndexedDB y Outbox</b> · <span class="chip teal">Maximiliano</span><small>Dónde se guarda todo lo que se captura sin red</small></li>
+    <li><b>Sincronización, cámara y GPS</b> · <span class="chip ambar">Cristian</span><small>Cómo se envía solo lo pendiente y cómo usamos el hardware</small></li>
+    <li><b>Reglas de negocio y vistas</b> · <span class="chip rosa">Viridiana</span><small>Lo que ve y usa el staff: acceso, proveedores, encuesta y tablero</small></li>
+    <li><b>Todo junto</b> · <span class="chip">Todos</span><small>Un check-in de principio a fin, riesgos, decisiones y la defensa</small></li>
+  </ul>
+</section>
+
+<!-- ======================================================
+     PARTE 1 · EL PROYECTO (TODOS)
+     ====================================================== -->
+
+<section class="slide hero" data-parte="El proyecto" data-ponente="Todos">
+  <p class="etiqueta">Parte 1 · Todos</p>
+  <h1>El <span>proyecto</span></h1>
+  <p class="sub">Antes de programar: qué problema existe y qué tiene que hacer la app</p>
+</section>
+
+<section class="slide" data-parte="El proyecto" data-ponente="Todos">
+  <h2>El problema: <span>la red se cae justo cuando más se usa</span></h2>
+  <p class="lead">En congresos, ferias y auditorios hay miles de personas en el mismo lugar. Las antenas y el Wi-Fi se saturan y todo lo que depende de internet se detiene.</p>
+  <div class="grid">
+    <div class="card rojo"><span class="icono">🚪</span><h3>Filas en la entrada</h3><p>Sin red no se validan boletos y se regresa a listas impresas.</p></div>
+    <div class="card ambar"><span class="icono">📦</span><h3>Proveedores sin control</h3><p>Entregas sin foto ni ubicación: luego hay pleitos por faltantes y daños.</p></div>
+    <div class="card"><span class="icono">🪪</span><h3>Gafetes de último momento</h3><p>Quien se registra en sitio no tiene credencial con foto para entrar a talleres o VIP.</p></div>
+    <div class="card teal"><span class="icono">⭐</span><h3>Nadie contesta la encuesta</h3><p>Los enlaces tardan en cargar y la gente se va sin responder.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-parte="El proyecto" data-ponente="Todos">
+  <h2>La solución: <span>el staff trabaja aunque no haya red</span></h2>
+  <div class="dos">
+    <ul>
+      <li><b>Acceso en puerta:</b> valida el boleto contra el padrón guardado <b>en el teléfono</b> y bloquea si alguien intenta entrar dos veces.</li>
+      <li><b>Credencial en sitio:</b> toma la foto con la cámara frontal y genera el gafete digital.</li>
+      <li><b>Recepción de proveedores:</b> registra la entrega con GPS (o andén escrito a mano) y foto si algo llegó mal.</li>
+      <li><b>Encuesta kiosco:</b> un teléfono en la salida que se reinicia solo después de cada respuesta.</li>
+      <li><b>Tablero:</b> cuánta gente hay en cada sala, incidencias, satisfacción y qué falta por enviar.</li>
+    </ul>
+    <div>
+      <div class="pasos">
+        <div class="paso">Captura<small>sin red</small></div><span class="flecha">→</span>
+        <div class="paso resalta">Se guarda en el teléfono<small>pendiente</small></div><span class="flecha">→</span>
+        <div class="paso">Vuelve la red<small>Background Sync</small></div><span class="flecha">→</span>
+        <div class="paso ok">Llega al servidor<small>sincronizado</small></div>
+      </div>
+      <p class="frase">La idea central: <b>nada se pierde</b>. Lo que se captura sin red espera en el teléfono y se envía solo cuando vuelve la conexión, aunque la app esté cerrada.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-parte="El proyecto" data-ponente="Todos">
+  <h2>¿Qué es <span>una PWA</span>?</h2>
+  <p class="lead">Una página web que se comporta como app: se instala, abre sin internet y puede trabajar en segundo plano. Se apoya en tres piezas:</p>
+  <div class="tres">
+    <div class="card"><span class="icono">📄</span><h3><code>manifest.json</code></h3><p>La "credencial" de la app: nombre, iconos, colores y cómo se abre. Gracias a él se puede <b>instalar</b> en el teléfono.</p></div>
+    <div class="card ambar"><span class="icono">⚙️</span><h3>Service Worker</h3><p>Un script que corre <b>aparte de la página</b>, entre la app y la red. Decide qué se sirve de la caché y sincroniza en segundo plano.</p></div>
+    <div class="card teal"><span class="icono">🔒</span><h3>HTTPS</h3><p>Obligatorio: sin HTTPS el navegador no deja registrar el Service Worker ni usar la cámara o el GPS.</p></div>
+  </div>
+  <div class="concepto" style="margin-top:2.6vh">
+    <p class="tit">💡 Offline-first</p>
+    <p>Diseñamos pensando que <b>no hay red</b> y que tenerla es la excepción. Primero guardamos en el teléfono, después enviamos.</p>
+  </div>
+</section>
+
+<section class="slide" data-parte="El proyecto" data-ponente="Todos">
+  <h2>Reglas del profe <span>que no se rompen</span></h2>
+  <div class="grid">
+    <div class="card rojo"><span class="icono">🍦</span><h3>JavaScript vanilla</h3><p>Sin React, Vue ni Angular. Sin Workbox, Dexie, PouchDB ni idb. Todo lo escribimos nosotros.</p></div>
+    <div class="card rojo"><span class="icono">⛓️</span><h3>Cero <code>async</code>/<code>await</code></h3><p>Solo <code>new Promise()</code>, <code>.then()</code>, <code>.catch()</code> y <code>Promise.all()</code>. Así se demuestra que entendemos las promesas.</p></div>
+    <div class="card rojo"><span class="icono">🌐</span><h3>Rutas con <code>./</code></h3><p>GitHub Pages sirve la app en una subcarpeta: <code>/css/x.css</code> se rompería, <code>./css/x.css</code> no.</p></div>
+    <div class="card rojo"><span class="icono">🙋</span><h3>Permisos éticos</h3><p>Nada se pide al abrir. Primero una tarjeta explica <b>para qué</b> y luego se pide la cámara o el GPS.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-parte="El proyecto" data-ponente="Todos">
+  <h2>El mapa: <span>quién hace cada pieza</span></h2>
+  <div class="arq">
+    <div class="capas">
+      <div class="capa"><span>Vistas<br><small>lo que ve el staff</small></span><div class="cajas">
+        <div class="caja m4">Acceso<small>RN-01 · 02 · 03</small></div>
+        <div class="caja m4">Proveedores<small>RN-04 · 05</small></div>
+        <div class="caja m4">Encuesta<small>RN-07</small></div>
+        <div class="caja m4">Tablero<small>aforo y métricas</small></div>
+      </div></div>
+      <div class="capa"><span>Lógica</span><div class="cajas">
+        <div class="caja m4">reglas.js<small>¿se permite o no?</small></div>
+        <div class="caja">app.js<small>navegación · pre-permiso</small></div>
+      </div></div>
+      <div class="capa"><span>Helpers<br><small>sin DOM</small></span><div class="cajas">
+        <div class="caja m2">db-helper<small>guardar y leer</small></div>
+        <div class="caja m3">sync-helper<small>enviar pendientes</small></div>
+        <div class="caja m3">camera-helper<small>fotos</small></div>
+        <div class="caja m3">geo-helper<small>ubicación</small></div>
+      </div></div>
+      <div class="capa"><span>Navegador</span><div class="cajas">
+        <div class="caja nav">IndexedDB</div><div class="caja nav">Cache Storage</div>
+        <div class="caja nav">Cámara</div><div class="caja nav">GPS</div>
+      </div></div>
+    </div>
+    <div class="lateral">
+      <div class="caja">sw.js<small>caché (Francisco)<br>+ sync (Cristian)</small></div>
+      <div class="flecha">⇅</div>
+      <div class="caja nav">Servidor<small>JSON de datos (leer)<br>MockAPI (enviar)</small></div>
+    </div>
+  </div>
+  <div class="leyenda">
+    <span><i style="background:var(--m1)"></i>Francisco</span><span><i style="background:var(--m2)"></i>Maximiliano</span>
+    <span><i style="background:var(--m3)"></i>Cristian</span><span><i style="background:var(--m4)"></i>Viridiana</span>
+    <span><i style="background:#9CA3AF"></i>Lo da el navegador</span>
+  </div>
+</section>
+
+<section class="slide" data-parte="El proyecto" data-ponente="Todos">
+  <h2>Contratos: <span>cómo se hablan las piezas</span></h2>
+  <div class="dos">
+    <table>
+      <tr><th>Objeto</th><th>Dueño</th><th>Para qué</th></tr>
+      <tr><td><code>App</code></td><td>Francisco</td><td>Cambiar de vista, avisos y la tarjeta de pre-permiso</td></tr>
+      <tr><td><code>DB</code></td><td>Maximiliano</td><td>Guardar, leer y marcar registros en IndexedDB</td></tr>
+      <tr><td><code>Sync</code></td><td>Cristian</td><td>Enviar los pendientes cuando hay red</td></tr>
+      <tr><td><code>Camara</code></td><td>Cristian</td><td>Encender, cambiar, apagar y tomar fotos comprimidas</td></tr>
+      <tr><td><code>Geo</code></td><td>Cristian</td><td>Ubicación y distancia en metros</td></tr>
+      <tr><td><code>Reglas</code></td><td>Viridiana</td><td>Decidir si algo se permite (RN-01 a RN-07)</td></tr>
+    </table>
+    <div>
+      <div class="concepto">
+        <p class="tit">💡 ¿Qué es un contrato?</p>
+        <p>Es la lista de funciones que cada módulo <b>promete</b> tener, con lo que recibe y lo que regresa. Con eso cada quien programa su parte aunque la del otro aún no exista.</p>
+      </div>
+      <ul style="margin-top:2vh">
+        <li>Son <b>objetos globales</b> (sin <code>import</code>) porque el SW los carga con <code>importScripts()</code>.</li>
+        <li>Todo lo que tarda regresa una <b>Promesa</b>.</li>
+        <li>Están completos en <code>docs/contratos.md</code>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================
+     PARTE 2 · ORGANIZACIÓN (CRISTIAN)
+     ====================================================== -->
+
+<section class="slide hero" data-parte="Organización" data-ponente="Cristian" data-m="3">
+  <p class="etiqueta">Parte 2 · Cristian</p>
+  <h1>Organización <span>y despliegue</span></h1>
+  <p class="sub">Lo primero que se hizo: repo, documentación, reglas de trabajo y dónde vive la app</p>
+</section>
+
+<section class="slide" data-parte="Organización" data-ponente="Cristian" data-m="3">
+  <h2>Lo que ya <span>está listo</span></h2>
+  <div class="dos">
+    <table>
+      <tr><th>Archivo</th><th>Para qué sirve</th></tr>
+      <tr><td><code>README.md</code></td><td>Portada del repo: qué es, equipo, links</td></tr>
+      <tr><td><code>CONTRIBUTING.md</code></td><td><b>La guía de Git.</b> Léanla primero</td></tr>
+      <tr><td><code>docs/plan-de-trabajo.md</code></td><td>Tareas de cada quien, fases y decisiones</td></tr>
+      <tr><td><code>docs/contratos.md</code></td><td>Funciones de cada módulo y modelo de datos</td></tr>
+      <tr><td><code>docs/despliegue.md</code></td><td>Dónde se publica y qué cuidar</td></tr>
+      <tr><td><code>docs/defensa.md</code></td><td>Guion de la demo y preguntas probables</td></tr>
+      <tr><td><code>.github/</code></td><td>Plantillas de PR e Issues, y <code>CODEOWNERS</code></td></tr>
+    </table>
+    <div>
+      <div class="concepto">
+        <p class="tit">💡 ¿Por qué documentar antes de programar?</p>
+        <p>Porque somos 4 trabajando al mismo tiempo. Si primero acordamos <b>qué</b> hace cada quien y <b>cómo</b> se conectan las piezas, nadie se queda esperando al otro y no hay sorpresas al juntar todo.</p>
+      </div>
+      <p class="nota">El plan base es de <b>Francisco</b>; Cristian le agregó la parte de integración, Git y despliegue.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-parte="Organización" data-ponente="Cristian" data-m="3">
+  <h2>Las ramas: <span>una se trabaja, dos se promueven</span></h2>
+  <div class="dos">
+    <div class="ramas">
+      <div class="rama feat"><b>feat/…</b><span>Ramas cortas: horas o 1–2 días. Una tarea = una rama.</span></div>
+      <div class="rama dev"><b>develop</b><span><b>Trunk.</b> Aquí se junta todo, todos los días. Rama por defecto.</span></div>
+      <div class="rama main"><b>main</b><span>Versión estable de cada hito → <b>GitHub Pages</b> (lo que ve el profe).</span></div>
+      <div class="rama prod"><b>prod</b><span>Copia en nuestro servidor → <b>Jenkins</b> la publica solo.</span></div>
+    </div>
+    <div>
+      <div class="concepto">
+        <p class="tit">💡 Trunk-based development</p>
+        <p>Todos integramos en una sola rama (<code>develop</code>) muy seguido, con ramas que viven poco. Así los choques salen chicos y pronto, no todos juntos el último día.</p>
+      </div>
+      <ul style="margin-top:2vh">
+        <li><code>main</code> y <code>prod</code> <b>nunca se programan</b>: solo reciben versiones ya probadas.</li>
+        <li>Lo que aún no está listo entra <b>oculto</b> (sin enlace en el menú) en vez de quedarse semanas en una rama.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-parte="Organización" data-ponente="Cristian" data-m="3">
+  <h2>Una tarea, <span>de principio a fin</span></h2>
+  <div class="pasos" style="margin-bottom:3vh">
+    <div class="paso">Issue<small>en el Project</small></div><span class="flecha">→</span>
+    <div class="paso">Rama corta<small>desde develop</small></div><span class="flecha">→</span>
+    <div class="paso">Commits chicos<small>1 idea c/u</small></div><span class="flecha">→</span>
+    <div class="paso resalta">PR a develop<small>Closes #n</small></div><span class="flecha">→</span>
+    <div class="paso">Revisión<small>1 compañero</small></div><span class="flecha">→</span>
+    <div class="paso ok">Rebase and merge<small>Issue cerrada</small></div>
+  </div>
+<pre><code>git switch develop &amp;&amp; git pull
+git switch -c <span class="ok">feat/geo-haversine</span>              <span class="com"># tipo/modulo-que-haces</span>
+<span class="com"># ... trabajas ...</span>
+git add js/geo-helper.js                           <span class="com"># solo TUS archivos</span>
+git commit -m <span class="ok">"feat(geo): calcular distancia con fórmula de haversine"</span>
+git fetch origin &amp;&amp; git rebase origin/develop      <span class="com"># ponerte al día, mínimo 1 vez al día</span>
+git push -u origin feat/geo-haversine
+gh pr create --base develop                        <span class="com"># o el botón "Compare &amp; pull request"</span></code></pre>
+</section>
+
+<section class="slide" data-parte="Organización" data-ponente="Cristian" data-m="3">
+  <h2>Commits, PRs <span>y protecciones</span></h2>
+  <div class="dos">
+    <div>
+      <h3>Formato: <code>tipo(alcance): qué hiciste</code></h3>
+      <table>
+        <tr><th>✅ Así</th><th>❌ Así no</th></tr>
+        <tr><td><code>feat(cache): cache first con ttl</code></td><td><code>cambios</code></td></tr>
+        <tr><td><code>fix(camara): detener tracks antes de cambiar</code></td><td><code>ya quedo</code></td></tr>
+        <tr><td><code>feat(reglas): bloquear doble check-in</code></td><td><code>final final v2</code></td></tr>
+      </table>
+      <p class="nota">⚠️ El correo de <code>git config</code> debe estar verificado en tu GitHub o tus commits <b>no cuentan como tuyos</b>.</p>
+    </div>
+    <div>
+      <h3>Lo que GitHub no deja hacer</h3>
+      <ul>
+        <li>Push directo a <code>develop</code>, <code>main</code> o <code>prod</code>: todo entra por PR.</li>
+        <li>Fusionar sin 1 aprobación o con comentarios sin resolver.</li>
+        <li>Reescribir o borrar esas ramas.</li>
+      </ul>
+      <div class="concepto" style="margin-top:2vh">
+        <p class="tit">💡 ¿Por qué "Rebase and merge"?</p>
+        <p>Pega tus commits uno por uno en <code>develop</code> y <b>cada uno conserva a su autor</b>. Con <i>squash</i> se juntarían en uno y se perdería el historial que revisa el profe.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-parte="Organización" data-ponente="Cristian" data-m="3">
+  <h2>El Project: <span>todo el trabajo a la vista</span></h2>
+  <div class="kpis" style="margin-bottom:2.6vh">
+    <div class="kpi"><b>42</b><span>Issues, una por tarea del plan</span></div>
+    <div class="kpi"><b style="color:var(--m1)">11</b><span>Francisco</span></div>
+    <div class="kpi"><b style="color:var(--teal)">10</b><span>Maximiliano</span></div>
+    <div class="kpi"><b style="color:var(--ambar-osc)">11</b><span>Cristian</span></div>
+    <div class="kpi"><b style="color:var(--m4)">10</b><span>Viridiana</span></div>
+  </div>
+  <div class="kanban">
+    <div class="col"><h4>Todo</h4>
+      <div class="tarjeta m2">Crear los 4 Object Stores<small>modulo-2</small></div>
+      <div class="tarjeta m4">RN-02: control de aforo<small>modulo-4 · rn</small></div>
+    </div>
+    <div class="col"><h4>In Progress</h4>
+      <div class="tarjeta">manifest.json standalone<small>modulo-1</small></div>
+      <div class="tarjeta m3">Geo.distanciaMetros<small>modulo-3</small></div>
+    </div>
+    <div class="col"><h4>In Review</h4>
+      <div class="tarjeta m4">RN-01: doble check-in<small>modulo-4 · rn · PR abierto</small></div>
+    </div>
+    <div class="col"><h4>Done</h4>
+      <div class="tarjeta m2">DB.abrir()<small>modulo-2</small></div>
+    </div>
+  </div>
+  <p class="nota">Tú mueves tu tarjeta: rama creada → <b>In Progress</b>, PR abierto → <b>In Review</b>. Al fusionar, pasa sola a <b>Done</b>.</p>
+</section>
+
+<section class="slide" data-parte="Organización" data-ponente="Cristian" data-m="3">
+  <h2>Dónde vive la app: <span>dos lugares, el mismo código</span></h2>
+  <div class="dos">
+    <div class="card verde">
+      <span class="chip verde">Entrega oficial</span>
+      <h3 style="margin-top:.6em">GitHub Pages · rama <code>main</code></h3>
+      <p><code>amaurigc.github.io/EventLogix/</code></p>
+      <ul style="margin-top:.8em">
+        <li>Se actualiza sola al fusionar en <code>main</code>.</li>
+        <li>Es la que pide el enunciado y la que se evalúa.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <span class="chip">Respaldo</span>
+      <h3 style="margin-top:.6em">Servidor del equipo · rama <code>prod</code></h3>
+      <p><code>eventlogix.duckdns.org</code></p>
+      <ul style="margin-top:.8em">
+        <li>GitHub avisa a Jenkins (webhook) y Jenkins publica la app.</li>
+        <li>Antes de publicar revisa que no haya <code>async</code>/<code>await</code>, rutas <code>/</code> ni librerías prohibidas.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="concepto" style="margin-top:2.4vh">
+    <p class="tit">💡 ¿Por qué el prefijo <code>eventlogix-</code> en cachés y base de datos?</p>
+    <p>La caché y IndexedDB se comparten por <b>dominio</b>, no por carpeta. En <code>amaurigc.github.io</code> viven otras PWAs: si al limpiar borráramos "todas las cachés viejas", borraríamos también las de ellas.</p>
+  </div>
+</section>
+
+<section class="slide" data-parte="Organización" data-ponente="Cristian" data-m="3">
+  <h2>Repaso: <span>organización</span></h2>
+  <div class="repaso">
+    <details><summary>¿Por qué no podemos hacer push directo a <code>develop</code>?</summary><p>Está protegida: todo entra por PR con 1 aprobación. Así alguien más revisa cada cambio y nadie rompe la rama de todos por accidente.</p></details>
+    <details><summary>¿Qué diferencia hay entre <code>develop</code>, <code>main</code> y <code>prod</code>?</summary><p><code>develop</code> es donde se integra el trabajo diario. <code>main</code> recibe versiones estables y se publica en GitHub Pages. <code>prod</code> recibe lo de <code>main</code> y Jenkins lo publica en nuestro servidor.</p></details>
+    <details><summary>Mi rama ya tiene 4 días, ¿qué hago?</summary><p>Divídela en tareas más chicas y fusiona lo que ya funciona. Si algo no está listo, entra oculto (sin enlace en el menú).</p></details>
+    <details><summary>¿Por qué el correo de <code>git config</code> importa tanto?</summary><p>GitHub asigna los commits por correo. Si no coincide con uno verificado en tu cuenta, tus commits no salen con tu usuario y no cuentan en <i>Contributors</i>.</p></details>
+    <details><summary>¿Cuál es la URL que se entrega al profe?</summary><p>La de GitHub Pages (<code>amaurigc.github.io/EventLogix/</code>). El servidor propio es solo un respaldo.</p></details>
+  </div>
+</section>
+
+<!-- ======================================================
+     PARTE 3 · FRANCISCO
+     ====================================================== -->
+
+<section class="slide hero" data-parte="La base" data-ponente="Francisco" data-m="1">
+  <p class="etiqueta">Parte 3 · Francisco · Módulo 1</p>
+  <h1>La base: <span>App Shell y caché</span></h1>
+  <p class="sub">Lo que hace que la app se instale y abra aunque no haya internet</p>
+</section>
+
+<section class="slide" data-parte="La base" data-ponente="Francisco" data-m="1">
+  <h2>App Shell: <span>el esqueleto que siempre abre</span></h2>
+  <div class="dos">
+    <div>
+      <div class="concepto">
+        <p class="tit">💡 ¿Qué es el App Shell?</p>
+        <p>Es lo mínimo para que la app <b>se vea y funcione</b>: el HTML, los estilos, los iconos y los JS. Se guarda en caché la primera vez, así la app abre al instante aunque no haya red. Los datos se cargan después, por dentro.</p>
+      </div>
+      <ul style="margin-top:2vh">
+        <li><code>index.html</code> tiene un contenedor por vista: Acceso, Proveedores, Encuesta y Tablero.</li>
+        <li>Un indicador muestra si hay red o no (eventos <code>online</code> / <code>offline</code>).</li>
+        <li>El orden de los <code>&lt;script&gt;</code> importa: primero los helpers, luego las reglas, luego las vistas y al final <code>app.js</code>.</li>
+      </ul>
+    </div>
+<pre><code><span class="com">&lt;!-- index.html: orden de carga --&gt;</span>
+&lt;script src=<span class="ok">"./js/db-helper.js"</span>&gt;&lt;/script&gt;
+&lt;script src=<span class="ok">"./js/sync-helper.js"</span>&gt;&lt;/script&gt;
+&lt;script src=<span class="ok">"./js/camera-helper.js"</span>&gt;&lt;/script&gt;
+&lt;script src=<span class="ok">"./js/geo-helper.js"</span>&gt;&lt;/script&gt;
+&lt;script src=<span class="ok">"./js/reglas.js"</span>&gt;&lt;/script&gt;
+&lt;script src=<span class="ok">"./js/vistas/acceso.js"</span>&gt;&lt;/script&gt;
+<span class="com">&lt;!-- ... las demás vistas ... --&gt;</span>
+&lt;script src=<span class="ok">"./js/app.js"</span>&gt;&lt;/script&gt;
+
+<span class="com">// app.js registra el Service Worker</span>
+navigator.serviceWorker.register(<span class="ok">'./sw.js'</span>)
+  .then(<span class="key">function</span> (reg) { console.log(<span class="ok">'SW listo'</span>, reg.scope); })
+  .catch(<span class="key">function</span> (err) { console.error(err); });</code></pre>
+  </div>
+</section>
+
+<section class="slide" data-parte="La base" data-ponente="Francisco" data-m="1">
+  <h2>Instalar la app: <span>Android y iPhone</span></h2>
+  <div class="dos">
+    <div>
+      <h3>📄 <code>manifest.json</code></h3>
+<pre><code>{
+  <span class="key">"name"</span>: <span class="ok">"EventLogix"</span>,
+  <span class="key">"display"</span>: <span class="ok">"standalone"</span>,   <span class="com">// sin barra del navegador</span>
+  <span class="key">"start_url"</span>: <span class="ok">"./index.html"</span>,
+  <span class="key">"scope"</span>: <span class="ok">"./"</span>,             <span class="com">// solo controla su carpeta</span>
+  <span class="key">"icons"</span>: [ 192x192, 512x512 ]  <span class="com">// tamaños exactos</span>
+}</code></pre>
+    </div>
+    <div class="ramas">
+      <div class="card"><h3>🤖 Android / Chrome</h3><p>Chrome lanza <code>beforeinstallprompt</code>. Lo <b>guardamos</b> y mostramos nuestro propio botón "Instalar"; al tocarlo llamamos a <code>prompt()</code>.</p></div>
+      <div class="card ambar"><h3>🍎 iPhone / Safari</h3><p>Safari <b>no tiene</b> ese evento. Detectamos que es iPhone y mostramos instrucciones: <b>Compartir → Agregar a inicio</b>. Además necesita <code>&lt;link rel="apple-touch-icon"&gt;</code>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-parte="La base" data-ponente="Francisco" data-m="1">
+  <h2>El Service Worker <span>y su ciclo de vida</span></h2>
+  <div class="tres">
+    <div class="card"><span class="icono">📥</span><h3><code>install</code></h3><p>Corre una vez por versión. Aquí se <b>precachea el App Shell</b> con <code>cache.addAll([...])</code>.</p></div>
+    <div class="card teal"><span class="icono">🧹</span><h3><code>activate</code></h3><p>La versión nueva toma el control. Aquí se <b>borran las cachés viejas</b> que empiezan con <code>eventlogix-</code>.</p></div>
+    <div class="card ambar"><span class="icono">🚦</span><h3><code>fetch</code></h3><p>Se dispara en <b>cada petición</b> de la app. El SW decide: ¿respondo de la caché o voy a la red?</p></div>
+  </div>
+  <div class="concepto" style="margin-top:2.6vh">
+    <p class="tit">💡 ¿Para qué sirve <code>CACHE_VERSION</code>?</p>
+    <p>Si cambiamos un archivo pero el SW sigue igual, los teléfonos se quedan con la versión vieja. Al subir el número (<code>eventlogix-shell-v2</code>), el navegador detecta un SW nuevo, vuelve a precachear y en <code>activate</code> borra la <code>v1</code>.</p>
+  </div>
+</section>
+
+<section class="slide" data-parte="La base" data-ponente="Francisco" data-m="1">
+  <h2>Estrategias de caché: <span>cada dato con la suya</span></h2>
+  <table>
+    <tr><th>Estrategia</th><th>Cómo funciona</th><th>Para qué datos</th><th>Por qué</th></tr>
+    <tr><td>Cache First</td><td>Busca en caché; solo si no está va a la red</td><td>App Shell: HTML, CSS, JS, iconos</td><td>Casi no cambian y deben abrir al instante</td></tr>
+    <tr><td>Cache First + TTL</td><td>Usa la caché <b>si no ha caducado</b>; si caducó, pide a la red (y si no hay red, usa la vieja)</td><td>Padrón de asistentes (12 h), eventos y proveedores (24 h)</td><td>Validar en puerta al instante, pero refrescar de vez en cuando</td></tr>
+    <tr><td>Network First</td><td>Intenta la red; si falla, usa la última copia guardada</td><td>Tablero y métricas globales</td><td>Lo importante es que estén <b>al día</b>; la caché es solo respaldo</td></tr>
+  </table>
+  <div class="dos" style="margin-top:2.4vh">
+    <div class="concepto"><p class="tit">💡 TTL (<i>time to live</i>)</p><p>Cuánto tiempo es "fresca" una respuesta. Guardamos la hora en un header propio, <code>x-sw-timestamp</code>, y la comparamos con la hora actual.</p></div>
+    <div class="concepto"><p class="tit">💡 FIFO de 30</p><p>La caché del tablero guarda máximo 30 respuestas. Al llegar la 31, se borra <b>la más vieja</b> (la primera que entró es la primera que sale).</p></div>
+  </div>
+</section>
+
+<section class="slide" data-parte="La base" data-ponente="Francisco" data-m="1">
+  <h2>Cache First con TTL, <span>en código</span></h2>
+<pre><code><span class="key">function</span> cacheConTTL(request, ttlMs) {
+  <span class="key">return</span> caches.open(<span class="ok">'eventlogix-datos-v1'</span>).then(<span class="key">function</span> (cache) {
+    <span class="key">return</span> cache.match(request).then(<span class="key">function</span> (guardada) {
+      <span class="key">var</span> hora = guardada ? Number(guardada.headers.get(<span class="ok">'x-sw-timestamp'</span>)) : 0;
+      <span class="key">if</span> (guardada &amp;&amp; Date.now() - hora &lt; ttlMs) <span class="key">return</span> guardada;   <span class="com">// 1. fresca: al instante</span>
+
+      <span class="key">return</span> fetch(request).then(<span class="key">function</span> (red) {                    <span class="com">// 2. caducada: pedir a la red</span>
+        <span class="key">return</span> red.clone().blob().then(<span class="key">function</span> (cuerpo) {
+          <span class="key">var</span> headers = <span class="key">new</span> Headers(red.headers);
+          headers.set(<span class="ok">'x-sw-timestamp'</span>, String(Date.now()));         <span class="com">// 3. sellar la hora</span>
+          <span class="key">return</span> cache.put(request, <span class="key">new</span> Response(cuerpo, { headers: headers }))
+            .then(<span class="key">function</span> () { <span class="key">return</span> red; });
+        });
+      }).catch(<span class="key">function</span> () { <span class="key">return</span> guardada; });              <span class="com">// 4. sin red: la vieja es mejor que nada</span>
+    });
+  });
+}</code></pre>
+  <p class="nota">El <code>sw.js</code> llama a esto dentro de <code>event.respondWith(...)</code> cuando la URL es de <code>./data/</code>.</p>
+</section>
+
+<section class="slide" data-parte="La base" data-ponente="Francisco" data-m="1">
+  <h2>Pre-permiso: <span>pedir con respeto</span></h2>
+  <div class="dos">
+    <div>
+      <div class="concepto">
+        <p class="tit">💡 ¿Por qué no pedir el permiso directo?</p>
+        <p>Si el navegador pregunta "¿Permitir cámara?" sin contexto, la gente dice que no, y en iPhone ese "no" es <b>difícil de revertir</b>. Una tarjeta previa explica para qué sirve y solo si dicen "Continuar" se pide el permiso real.</p>
+      </div>
+      <ul style="margin-top:2vh">
+        <li>Francisco la construye una vez en <code>app.js</code>.</li>
+        <li>Cristian y Viridiana la usan antes de la cámara y el GPS.</li>
+        <li>Regresa una Promesa: <b>resuelve</b> con "Continuar" y <b>rechaza</b> con "Ahora no".</li>
+      </ul>
+    </div>
+<pre><code>App.prePermiso(<span class="ok">'Cámara'</span>,
+  <span class="ok">'Necesitamos tu foto para tu gafete digital.'</span>)
+  .then(<span class="key">function</span> () {
+    <span class="key">return</span> Camara.iniciar(video, <span class="ok">'user'</span>);
+  })
+  .then(<span class="key">function</span> () {
+    <span class="com">// mostrar el botón "Tomar foto"</span>
+  })
+  .catch(<span class="key">function</span> () {
+    <span class="com">// dijo "Ahora no": ofrecer otra opción,</span>
+    <span class="com">// nunca insistir con el permiso</span>
+  });</code></pre>
+  </div>
+</section>
+
+<section class="slide" data-parte="La base" data-ponente="Francisco" data-m="1">
+  <h2>Repaso: <span>la base</span></h2>
+  <div class="repaso">
+    <details><summary>¿Cómo sabe el SW que el padrón caducó?</summary><p>Al guardarlo le pone el header <code>x-sw-timestamp</code> con la hora. En cada petición compara <code>Date.now() - hora</code> con el TTL (12 h para asistentes). Si lo pasó, lo pide de nuevo a la red.</p></details>
+    <details><summary>¿Por qué el tablero es Network First y no Cache First?</summary><p>Porque sus datos cambian a cada rato y deben estar al día. La caché solo se usa si no hay red, para mostrar al menos lo último que se vio.</p></details>
+    <details><summary>¿Qué pasa con la caché vieja al cambiar <code>CACHE_VERSION</code>?</summary><p>El navegador instala el SW nuevo, que precachea todo en la caché nueva; en <code>activate</code> se borran las que empiezan con <code>eventlogix-</code> y no son la versión actual.</p></details>
+    <details><summary>¿Por qué en iPhone no aparece nuestro botón de instalar?</summary><p>Safari no lanza <code>beforeinstallprompt</code>. Por eso detectamos iOS y mostramos las instrucciones "Compartir → Agregar a inicio".</p></details>
+    <details><summary>¿Por qué <code>./sw.js</code> y no <code>/sw.js</code>?</summary><p>En Pages la app vive en <code>/EventLogix/</code>. <code>/sw.js</code> apuntaría a la raíz del dominio, donde no existe; <code>./</code> lo busca en la carpeta de la app.</p></details>
+  </div>
+</section>
+
+<!-- ======================================================
+     PARTE 4 · MAXIMILIANO
+     ====================================================== -->
+
+<section class="slide hero" data-parte="La memoria" data-ponente="Maximiliano" data-m="2">
+  <p class="etiqueta">Parte 4 · Maximiliano · Módulo 2</p>
+  <h1>La memoria: <span>IndexedDB y Outbox</span></h1>
+  <p class="sub">Dónde vive todo lo que se captura cuando no hay red</p>
+</section>
+
+<section class="slide" data-parte="La memoria" data-ponente="Maximiliano" data-m="2">
+  <h2>¿Por qué <span>IndexedDB</span>?</h2>
+  <div class="dos">
+    <table>
+      <tr><th></th><th>localStorage</th><th>IndexedDB</th></tr>
+      <tr><td>Qué guarda</td><td>Solo texto</td><td>Objetos completos, fotos en base64</td></tr>
+      <tr><td>Espacio</td><td>~5 MB</td><td>Cientos de MB</td></tr>
+      <tr><td>Bloquea la página</td><td>Sí (síncrono)</td><td>No (asíncrono)</td></tr>
+      <tr><td>Búsquedas</td><td>Solo por clave</td><td>Por clave <b>y por índices</b></td></tr>
+      <tr><td>Desde el SW</td><td>❌ No existe</td><td>✅ Sí</td></tr>
+    </table>
+    <div>
+      <div class="concepto">
+        <p class="tit">💡 Vocabulario</p>
+        <ul>
+          <li><b>Object Store:</b> como una tabla.</li>
+          <li><b>keyPath:</b> el campo que es la llave (ej. <code>folioBoleto</code>).</li>
+          <li><b>Índice:</b> permite buscar rápido por otro campo.</li>
+          <li><b>Transacción:</b> un grupo de operaciones que se guardan <b>todas o ninguna</b>.</li>
+        </ul>
+      </div>
+      <p class="nota">La última fila es la clave: el Service Worker sincroniza con la app cerrada, así que necesita leer los pendientes <b>sin la página</b>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-parte="La memoria" data-ponente="Maximiliano" data-m="2">
+  <h2>Los 4 <span>Object Stores</span></h2>
+  <table>
+    <tr><th>Store</th><th>Llave</th><th>Índices</th><th>Qué guarda y para qué</th></tr>
+    <tr><td><code>padron_asistentes</code></td><td><code>folioBoleto</code></td><td>—</td><td>Copia de <code>asistentes.json</code>: validar boletos en puerta sin red</td></tr>
+    <tr><td><code>proveedores_logistica</code></td><td><code>idProveedor</code></td><td>—</td><td>Copia de <code>proveedores.json</code>: saber qué debía entregar cada uno</td></tr>
+    <tr><td><code>outbox_accesos</code></td><td><code>folioCheckIn</code></td><td><code>folioBoleto</code> · <code>idSala</code> · <code>estatusSync</code></td><td>Cada ingreso: para enviarlo después <b>y</b> para detectar doble check-in</td></tr>
+    <tr><td><code>outbox_logistica_encuestas</code></td><td><code>folioRegistro</code></td><td><code>tipoRegistro</code> · <code>estatusSync</code></td><td>Recepciones de proveedor y encuestas por enviar</td></tr>
+  </table>
+  <p class="nota">Los dos primeros son <b>de lectura</b> (vienen del servidor). Los dos <code>outbox_</code> son <b>de escritura</b> (los llena el staff y se envían al servidor).</p>
+</section>
+
+<section class="slide" data-parte="La memoria" data-ponente="Maximiliano" data-m="2">
+  <h2>Promisificar: <span>de eventos a Promesas</span></h2>
+  <div class="dos">
+    <div>
+      <div class="concepto">
+        <p class="tit">💡 El problema</p>
+        <p>IndexedDB es de los 2010: avisa con <b>eventos</b> (<code>onsuccess</code>, <code>onerror</code>), no con Promesas. Envolvemos cada operación en <code>new Promise</code> para usar <code>.then()</code> y <code>.catch()</code> como en todo el proyecto.</p>
+      </div>
+      <ul style="margin-top:2vh">
+        <li>Las tablas se crean <b>solo</b> en <code>onupgradeneeded</code>, que corre cuando la base es nueva o sube <code>DB_VERSION</code>.</li>
+        <li>Resolvemos en <code>tx.oncomplete</code>: es cuando la transacción <b>ya se escribió en disco</b>.</li>
+      </ul>
+    </div>
+<pre><code>DB.guardar = <span class="key">function</span> (store, objeto) {
+  <span class="key">return</span> DB.abrir().then(<span class="key">function</span> (db) {
+    <span class="key">return</span> <span class="key">new</span> Promise(<span class="key">function</span> (resolve, reject) {
+      <span class="key">var</span> tx = db.transaction(store, <span class="ok">'readwrite'</span>);
+      <span class="key">var</span> req = tx.objectStore(store).put(objeto);
+
+      <span class="com">// NO en req.onsuccess: ahí la transacción</span>
+      <span class="com">// todavía puede fallar y deshacerse</span>
+      tx.oncomplete = <span class="key">function</span> () { resolve(req.result); };
+      tx.onerror = <span class="key">function</span> () { reject(tx.error); };
+    });
+  });
+};</code></pre>
+  </div>
+</section>
+
+<section class="slide" data-parte="La memoria" data-ponente="Maximiliano" data-m="2">
+  <h2>El patrón <span>Outbox</span></h2>
+  <div class="dos">
+    <div>
+      <div class="concepto">
+        <p class="tit">💡 Como la bandeja de salida del correo</p>
+        <p>Escribes el correo sin internet y se queda en "Bandeja de salida". Cuando vuelve la red, se envía solo. Aquí igual: <b>todo se guarda primero en el outbox</b> con estado <code>pendiente</code>, haya red o no.</p>
+      </div>
+      <div class="estados">
+        <span class="estado pend">pendiente</span><span class="flecha">→ envío OK →</span><span class="estado sinc">sincronizado 🔒</span>
+      </div>
+      <div class="estados">
+        <span class="estado dup">duplicado_bloqueado</span><small>intento rechazado: queda como bitácora y nunca se envía</small>
+      </div>
+    </div>
+    <div>
+      <table>
+        <tr><th>Función</th><th>Para qué</th></tr>
+        <tr><td><code>DB.pendientes(store)</code></td><td>Lo que falta enviar (solo <code>pendiente</code>)</td></tr>
+        <tr><td><code>DB.marcarSincronizado</code></td><td>Cambia a <code>sincronizado</code> tras el envío</td></tr>
+        <tr><td><code>DB.actualizar</code></td><td><b>Rechaza</b> si ya está sincronizado (RN-07)</td></tr>
+        <tr><td><code>DB.buscarPorIndice</code></td><td>Ej. ¿este folio ya entró?</td></tr>
+        <tr><td><code>DB.cargarPadron</code></td><td>Llena los stores de lectura desde <code>data/*.json</code></td></tr>
+      </table>
+      <p class="nota">🔒 <b>RN-07:</b> lo que ya llegó al servidor no se puede editar en el teléfono, para que ambos lados digan lo mismo.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-parte="La memoria" data-ponente="Maximiliano" data-m="2">
+  <h2>Una base, <span>dos hilos</span></h2>
+  <div class="dos">
+    <div>
+      <div class="pasos" style="margin-bottom:2.4vh">
+        <div class="paso">Página<small>&lt;script src="./js/db-helper.js"&gt;</small></div>
+        <span class="flecha">+</span>
+        <div class="paso resalta">Service Worker<small>importScripts('./js/db-helper.js')</small></div>
+      </div>
+      <ul>
+        <li>El mismo archivo se carga en los dos lugares, así no hay código duplicado.</li>
+        <li>Por eso <code>db-helper.js</code> <b>no toca el DOM</b>: el SW no tiene <code>document</code> ni <code>window</code>.</li>
+        <li>Se cuelga de <code>self.DB</code>: <code>self</code> existe en la página y en el SW.</li>
+        <li>Por eso usamos scripts clásicos y no <code>import</code>/<code>export</code>.</li>
+      </ul>
+    </div>
+    <div class="concepto">
+      <p class="tit">💡 ¿Qué pasa si cambio <code>DB_VERSION</code>?</p>
+      <p>Al abrir la base con un número mayor, el navegador dispara <code>onupgradeneeded</code>. Ahí se crean los stores o índices nuevos; lo que ya existía se conserva si lo revisamos con <code>objectStoreNames.contains(...)</code> antes de crearlo.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-parte="La memoria" data-ponente="Maximiliano" data-m="2">
+  <h2>Repaso: <span>la memoria</span></h2>
+  <div class="repaso">
+    <details><summary>¿Por qué resolver en <code>tx.oncomplete</code> y no en <code>request.onsuccess</code>?</summary><p><code>onsuccess</code> solo dice que la operación se aceptó; la transacción aún puede fallar y deshacerse. <code>oncomplete</code> asegura que ya se escribió en disco.</p></details>
+    <details><summary>¿Cuándo corre <code>onupgradeneeded</code>?</summary><p>Cuando la base no existe o se abre con una versión mayor. Es el único lugar donde se pueden crear Object Stores e índices.</p></details>
+    <details><summary>¿Cómo se impide editar un registro sincronizado?</summary><p><code>DB.actualizar</code> lee el registro primero y, si su <code>estatusSync</code> es <code>sincronizado</code>, rechaza la Promesa sin escribir (RN-07).</p></details>
+    <details><summary>¿Por qué no localStorage?</summary><p>Solo guarda texto, tiene ~5 MB, bloquea la página y no existe dentro del Service Worker, que es quien sincroniza con la app cerrada.</p></details>
+    <details><summary>¿Para qué sirve el índice <code>folioBoleto</code> en <code>outbox_accesos</code>?</summary><p>Para buscar rápido si un boleto ya tiene ingresos registrados en el teléfono: es la base del bloqueo de doble check-in.</p></details>
+  </div>
+</section>
+
+<!-- ======================================================
+     PARTE 5 · CRISTIAN
+     ====================================================== -->
+
+<section class="slide hero" data-parte="Sync y hardware" data-ponente="Cristian" data-m="3">
+  <p class="etiqueta">Parte 5 · Cristian · Módulo 3</p>
+  <h1>Sincronización, <span>cámara y GPS</span></h1>
+  <p class="sub">Cómo sale lo pendiente cuando vuelve la red, y cómo usamos el hardware del teléfono</p>
+</section>
+
+<section class="slide" data-parte="Sync y hardware" data-ponente="Cristian" data-m="3">
+  <h2>Background Sync: <span>enviar aunque la app esté cerrada</span></h2>
+  <div class="pasos" style="margin-bottom:3vh">
+    <div class="paso resalta">1 · Guardar<small>outbox · pendiente</small></div><span class="flecha">→</span>
+    <div class="paso">2 · Sync.encolar()<small>sync.register('sync-outbox')</small></div><span class="flecha">→</span>
+    <div class="paso">3 · Vuelve la red<small>el navegador despierta al SW</small></div><span class="flecha">→</span>
+    <div class="paso">4 · Evento sync<small>envía los pendientes</small></div><span class="flecha">→</span>
+    <div class="paso ok">5 · postMessage<small>la pantalla se actualiza</small></div>
+  </div>
+  <div class="dos">
+    <div class="concepto">
+      <p class="tit">💡 ¿Qué es Background Sync?</p>
+      <p>Le decimos al navegador: "cuando haya internet, despierta a mi SW con la etiqueta <code>sync-outbox</code>". El navegador lo hace <b>aunque la pestaña ya no esté abierta</b>. Si el SW falla, lo reintenta más tarde.</p>
+    </div>
+<pre><code>self.addEventListener(<span class="ok">'sync'</span>, <span class="key">function</span> (event) {
+  <span class="key">if</span> (event.tag !== <span class="ok">'sync-outbox'</span>) <span class="key">return</span>;
+  <span class="com">// waitUntil: "no me apagues hasta que esto termine"</span>
+  event.waitUntil(Sync.sincronizarOutbox());
+});</code></pre>
+  </div>
+</section>
+
+<section class="slide" data-parte="Sync y hardware" data-ponente="Cristian" data-m="3">
+  <h2><code>Promise.all</code> <span>sin reenvíos duplicados</span></h2>
+  <div class="dos">
+    <div>
+      <div class="concepto">
+        <p class="tit">💡 El riesgo</p>
+        <p><code>Promise.all</code> se rechaza si <b>una sola</b> promesa falla. Si de 5 envíos falla 1 y reintentamos todo, los 4 que ya llegaron se mandan otra vez: <b>duplicados</b>.</p>
+      </div>
+      <div class="concepto" style="margin-top:1.6vh">
+        <p class="tit">✅ La solución</p>
+        <p>Cada envío tiene su propio <code>.catch()</code> y se marca <b>en cuanto llega</b>. Al final, si hubo fallidos, rechazamos para que el navegador reintente: y como los buenos ya están <code>sincronizado</code>, solo se reenvían los que fallaron.</p>
+      </div>
+    </div>
+<pre><code><span class="key">function</span> enviarStore(store) {
+  <span class="key">return</span> DB.pendientes(store).then(<span class="key">function</span> (lista) {
+    <span class="key">return</span> Promise.all(lista.map(<span class="key">function</span> (r) {
+      <span class="key">return</span> fetch(Sync.API_URL + rutaDe(store), {
+        method: <span class="ok">'POST'</span>,
+        headers: { <span class="ok">'Content-Type'</span>: <span class="ok">'application/json'</span> },
+        body: JSON.stringify(r)
+      })
+      .then(<span class="key">function</span> (res) {
+        <span class="key">if</span> (!res.ok) <span class="key">throw</span> <span class="key">new</span> Error(res.status);
+        <span class="key">return</span> DB.marcarSincronizado(store, llaveDe(r));
+      })
+      .then(<span class="key">function</span> () { <span class="key">return</span> <span class="ok">true</span>; })
+      <span class="com">// un fallo no tumba a los demás</span>
+      .catch(<span class="key">function</span> () { <span class="key">return</span> false; });
+    }));
+  });
+}
+<span class="com">// sincronizarOutbox: Promise.all de los 2 stores;</span>
+<span class="com">// si algún resultado es false → throw → reintento</span></code></pre>
+  </div>
+</section>
+
+<section class="slide" data-parte="Sync y hardware" data-ponente="Cristian" data-m="3">
+  <h2>iPhone y <span>avisar a la pantalla</span></h2>
+  <div class="dos">
+    <div class="card ambar">
+      <h3>🍎 Safari no tiene Background Sync</h3>
+      <p>No existe <code>SyncManager</code>. Plan B: la <b>página</b> escucha el evento <code>online</code> y llama a la misma <code>Sync.sincronizarOutbox()</code>.</p>
+<pre style="margin-top:1em"><code><span class="key">if</span> (<span class="ok">'SyncManager'</span> <span class="key">in</span> window) {
+  reg.sync.register(<span class="ok">'sync-outbox'</span>);
+} <span class="key">else</span> {
+  window.addEventListener(<span class="ok">'online'</span>, Sync.sincronizarOutbox);
+}</code></pre>
+      <p style="margin-top:.8em">Solo se usa si <b>no</b> hay <code>SyncManager</code>: con los dos a la vez se enviaría doble. En iPhone la app debe estar abierta.</p>
+    </div>
+    <div class="card">
+      <h3>📣 postMessage: el SW avisa a la página</h3>
+      <p>El SW no puede tocar la pantalla. Al terminar, busca las pestañas abiertas y les manda un mensaje; la página repinta el tablero.</p>
+<pre style="margin-top:1em"><code>self.clients.matchAll().then(<span class="key">function</span> (tabs) {
+  tabs.forEach(<span class="key">function</span> (t) {
+    t.postMessage({ tipo: <span class="ok">'SYNC_OK'</span>,
+      store: <span class="ok">'outbox_accesos'</span>, cantidad: 3 });
+  });
+});
+<span class="com">// En la página: Sync.alTerminar(callback)</span></code></pre>
+    </div>
+  </div>
+  <p class="nota">Por qué un solo archivo: <code>sync-helper.js</code> se carga en el SW <b>y</b> en la página, así la lógica de envío y la <code>API_URL</code> existen una sola vez.</p>
+</section>
+
+<section class="slide" data-parte="Sync y hardware" data-ponente="Cristian" data-m="3">
+  <h2>Cámara: <span>frontal para gafetes, trasera para evidencia</span></h2>
+  <div class="dos">
+<pre><code>Camara.iniciar = <span class="key">function</span> (video, modo) {
+  <span class="key">return</span> navigator.mediaDevices.getUserMedia({
+    video: { facingMode: modo },   <span class="com">// 'user' o 'environment'</span>
+    audio: false
+  }).then(<span class="key">function</span> (stream) {
+    Camara.stream = stream;
+    video.srcObject = stream;
+    <span class="key">return</span> stream;
+  });
+};
+
+Camara.detener = <span class="key">function</span> () {
+  <span class="key">if</span> (!Camara.stream) <span class="key">return</span>;
+  Camara.stream.getTracks().forEach(<span class="key">function</span> (t) {
+    t.stop();                      <span class="com">// apaga el sensor (y el LED)</span>
+  });
+  Camara.stream = <span class="key">null</span>;
+};
+
+Camara.cambiar = <span class="key">function</span> (video, modo) {
+  Camara.detener();                <span class="com">// SIEMPRE primero</span>
+  <span class="key">return</span> Camara.iniciar(video, modo);
+};</code></pre>
+    <div>
+      <div class="concepto">
+        <p class="tit">💡 ¿Por qué <code>track.stop()</code> antes de cambiar?</p>
+        <p>Muchos teléfonos solo dejan usar <b>una cámara a la vez</b>. Si no apagamos la frontal, abrir la trasera falla o se queda en negro. Además, apagarla libera batería y quita el indicador de cámara encendida.</p>
+      </div>
+      <div class="concepto" style="margin-top:1.6vh">
+        <p class="tit">💡 <code>&lt;video autoplay playsinline muted&gt;</code></p>
+        <p>En iPhone, sin <code>playsinline</code> el video se abre en <b>pantalla completa</b> y tapa la app. <code>muted</code> y <code>autoplay</code> permiten que arranque solo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-parte="Sync y hardware" data-ponente="Cristian" data-m="3">
+  <h2>RN-06: <span>fotos ligeras con canvas</span></h2>
+  <div class="dos">
+    <div>
+      <div class="concepto">
+        <p class="tit">💡 ¿Por qué comprimir?</p>
+        <p>Una foto de celular pesa varios MB. Guardarla así en IndexedDB y luego enviarla con poca señal es lento y puede fallar. Reducida a 600–800 px y JPEG 0.7 queda en decenas de KB.</p>
+      </div>
+      <table style="margin-top:2vh">
+        <tr><th>Tipo</th><th>Ancho máximo</th><th>Cámara</th></tr>
+        <tr><td>Retrato del gafete</td><td>600 px</td><td><code>user</code> (frontal)</td></tr>
+        <tr><td>Evidencia de proveedor</td><td>800 px</td><td><code>environment</code> (trasera)</td></tr>
+      </table>
+    </div>
+<pre><code>Camara.capturar = <span class="key">function</span> (video, anchoMax) {
+  <span class="key">return</span> <span class="key">new</span> Promise(<span class="key">function</span> (resolve, reject) {
+    <span class="key">if</span> (!video.videoWidth) <span class="key">return</span> reject(<span class="key">new</span> Error(<span class="ok">'sin imagen'</span>));
+
+    <span class="key">var</span> escala = Math.min(1, anchoMax / video.videoWidth);
+    <span class="key">var</span> canvas = document.createElement(<span class="ok">'canvas'</span>);   <span class="com">// oculto</span>
+    canvas.width = Math.round(video.videoWidth * escala);
+    canvas.height = Math.round(video.videoHeight * escala);
+
+    canvas.getContext(<span class="ok">'2d'</span>)
+      .drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    resolve(canvas.toDataURL(<span class="ok">'image/jpeg'</span>, 0.7)); <span class="com">// base64</span>
+  });
+};</code></pre>
+  </div>
+</section>
+
+<section class="slide" data-parte="Sync y hardware" data-ponente="Cristian" data-m="3">
+  <h2>GPS: <span>ubicación, distancia y Plan B</span></h2>
+  <div class="dos">
+<pre><code>Geo.obtenerPosicion = <span class="key">function</span> (timeoutMs) {
+  <span class="key">return</span> <span class="key">new</span> Promise(<span class="key">function</span> (resolve, reject) {
+    navigator.geolocation.getCurrentPosition(
+      <span class="key">function</span> (p) {
+        resolve({ lat: p.coords.latitude, lng: p.coords.longitude,
+                  precisionMetros: Math.round(p.coords.accuracy) });
+      },
+      <span class="key">function</span> (e) {
+        reject([<span class="ok">''</span>, <span class="ok">'DENEGADO'</span>, <span class="ok">'NO_DISPONIBLE'</span>, <span class="ok">'TIMEOUT'</span>][e.code]);
+      },
+      { enableHighAccuracy: <span class="ok">true</span>, timeout: timeoutMs }
+    );
+  });
+};
+
+<span class="com">// Haversine: distancia real sobre la Tierra (en metros)</span>
+Geo.distanciaMetros = <span class="key">function</span> (lat1, lng1, lat2, lng2) {
+  <span class="key">var</span> R = 6371000, rad = Math.PI / 180;
+  <span class="key">var</span> dLat = (lat2 - lat1) * rad, dLng = (lng2 - lng1) * rad;
+  <span class="key">var</span> a = Math.pow(Math.sin(dLat / 2), 2) + Math.cos(lat1 * rad) *
+          Math.cos(lat2 * rad) * Math.pow(Math.sin(dLng / 2), 2);
+  <span class="key">return</span> 2 * R * Math.asin(Math.sqrt(a));
+};</code></pre>
+    <div>
+      <div class="concepto">
+        <p class="tit">💡 ¿Por qué Haversine?</p>
+        <p>La Tierra es redonda: no se puede restar coordenadas como en un plano. Haversine da la distancia en metros entre dos puntos. La usamos para saber si el proveedor está a menos de <b>100 m</b> del muelle (RN-04).</p>
+      </div>
+      <div class="concepto" style="margin-top:1.6vh">
+        <p class="tit">💡 ¿Por qué un timeout propio?</p>
+        <p>En sótanos y muelles techados el GPS puede tardar muchísimo o nunca responder. Con <code>TIMEOUT</code> pasamos al <b>Plan B</b>: escribir el número de andén a mano.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-parte="Sync y hardware" data-ponente="Cristian" data-m="3">
+  <h2>Repaso: <span>sync y hardware</span></h2>
+  <div class="repaso">
+    <details><summary>¿Qué hace <code>event.waitUntil()</code> en el evento sync?</summary><p>Le dice al navegador que no apague el SW hasta que la Promesa termine. Si la Promesa se rechaza, el navegador entiende que falló y reintenta después.</p></details>
+    <details><summary>Si de 5 registros falla 1, ¿qué pasa?</summary><p>Los 4 buenos se marcan como sincronizados en cuanto llegan. Al final se rechaza para reintentar, y en el reintento solo queda 1 pendiente: no hay duplicados.</p></details>
+    <details><summary>¿Por qué en iPhone usamos el evento <code>online</code>?</summary><p>Safari no tiene <code>SyncManager</code>. La página escucha <code>online</code> y llama a la misma función de envío; solo se usa si no existe Background Sync, para no enviar doble.</p></details>
+    <details><summary>¿Por qué <code>track.stop()</code> antes de cambiar de cámara?</summary><p>Muchos teléfonos solo permiten una cámara activa. Si no se libera la anterior, la nueva falla o se ve en negro; además se ahorra batería.</p></details>
+    <details><summary>¿Qué es <code>playsinline</code>?</summary><p>Un atributo de <code>&lt;video&gt;</code> que en iPhone evita que el video se abra en pantalla completa, para que la cámara se vea dentro de la app.</p></details>
+    <details><summary>¿Qué pasa si el GPS no responde en un sótano?</summary><p>Se acaba el timeout, <code>Geo.obtenerPosicion</code> rechaza con <code>'TIMEOUT'</code> y la vista muestra el Plan B para escribir el andén a mano.</p></details>
+  </div>
+</section>
+
+<!-- ======================================================
+     PARTE 6 · VIRIDIANA
+     ====================================================== -->
+
+<section class="slide hero" data-parte="Reglas y vistas" data-ponente="Viridiana" data-m="4">
+  <p class="etiqueta">Parte 6 · Viridiana · Módulo 4</p>
+  <h1>Reglas de negocio <span>y vistas</span></h1>
+  <p class="sub">Lo que usa el staff, y las reglas que deciden si algo se permite o no</p>
+</section>
+
+<section class="slide" data-parte="Reglas y vistas" data-ponente="Viridiana" data-m="4">
+  <h2>Las 7 reglas, <span>de un vistazo</span></h2>
+  <table>
+    <tr><th>Regla</th><th>Qué hace</th><th>Para qué</th></tr>
+    <tr><td>RN-01</td><td>Bloquea el doble check-in y muestra la hora del ingreso anterior</td><td>Que un boleto no lo usen dos personas</td></tr>
+    <tr><td>RN-02</td><td>No deja entrar a una sala llena; sugiere otra con lugar</td><td>Respetar el cupo (seguridad)</td></tr>
+    <tr><td>RN-03</td><td>Alta en sitio o sin foto → cámara frontal → credencial digital</td><td>Que todos tengan gafete verificable</td></tr>
+    <tr><td>RN-04</td><td>Valida que el proveedor esté a ≤ 100 m del muelle; si no hay GPS, Plan B</td><td>Saber dónde se descargó</td></tr>
+    <tr><td>RN-05</td><td>Entrega incompleta o dañada → al menos 1 foto antes de firmar</td><td>Evidencia para reclamos</td></tr>
+    <tr><td>RN-06</td><td>Fotos comprimidas (600 / 800 px, JPEG 0.7)</td><td>Que quepan y se envíen rápido</td></tr>
+    <tr><td>RN-07</td><td>Encuesta kiosco que se reinicia; lo sincronizado no se edita</td><td>Más respuestas y datos confiables</td></tr>
+  </table>
+  <p class="nota">Las vistas <b>preguntan</b> a <code>Reglas</code> y actúan según la respuesta: <code>{ ok: true }</code> o <code>{ ok: false, motivo, … }</code>.</p>
+</section>
+
+<section class="slide" data-parte="Reglas y vistas" data-ponente="Viridiana" data-m="4">
+  <h2>RN-01: <span>doble check-in sin internet</span></h2>
+  <div class="dos">
+    <div>
+      <div class="concepto">
+        <p class="tit">💡 El truco</p>
+        <p>Sin red no podemos preguntarle al servidor. Pero el teléfono tiene <b>dos fuentes</b>: el padrón (<code>yaIngreso</code>) y el <b>outbox</b> con los ingresos de hoy que aún no se envían. Revisamos ambas al mismo tiempo con <code>Promise.all</code>.</p>
+      </div>
+      <ul style="margin-top:2vh">
+        <li>Si ya entró: alerta <b style="color:var(--rojo)">roja</b> con la hora exacta y se guarda el intento como <code>duplicado_bloqueado</code>.</li>
+        <li>"Turno" = mismo día del evento y misma sala (D5).</li>
+      </ul>
+    </div>
+<pre><code>Reglas.validarCheckIn = <span class="key">function</span> (folio, idSala) {
+  <span class="key">return</span> Promise.all([
+    DB.obtener(<span class="ok">'padron_asistentes'</span>, folio),
+    DB.buscarPorIndice(<span class="ok">'outbox_accesos'</span>, <span class="ok">'folioBoleto'</span>, folio)
+  ]).then(<span class="key">function</span> (r) {
+    <span class="key">var</span> asistente = r[0];
+    <span class="key">var</span> previo = r[1].filter(<span class="key">function</span> (a) {
+      <span class="key">return</span> a.idSala === idSala &amp;&amp; esHoy(a.timestampIngreso)
+        &amp;&amp; a.estatusSync !== <span class="ok">'duplicado_bloqueado'</span>;
+    })[0];
+
+    <span class="key">if</span> (!asistente) <span class="key">return</span> { ok: false, motivo: <span class="ok">'Folio no existe'</span> };
+    <span class="key">if</span> (previo) <span class="key">return</span> { ok: false, motivo: <span class="ok">'Ya ingresó'</span>,
+                          horaPrevia: previo.timestampIngreso };
+    <span class="key">return</span> { ok: <span class="ok">true</span>, asistente: asistente };
+  });
+};</code></pre>
+  </div>
+</section>
+
+<section class="slide" data-parte="Reglas y vistas" data-ponente="Viridiana" data-m="4">
+  <h2>RN-02 y RN-03: <span>aforo y credencial</span></h2>
+  <div class="dos">
+    <div class="card rosa">
+      <h3>RN-02 · ¿Cabe en la sala?</h3>
+      <p>Sin red, el <code>aforoActual</code> del JSON no se mueve. Lo calculamos en el teléfono:</p>
+      <div class="pasos" style="margin:1em 0">
+        <div class="paso">aforo del JSON</div><span class="flecha">+</span>
+        <div class="paso">ingresos de esa sala en el outbox</div><span class="flecha">&lt;</span>
+        <div class="paso resalta">cupoMaximo</div>
+      </div>
+      <p>Si ya está llena: bloquear y sugerir la sala con más lugares libres.</p>
+    </div>
+    <div class="card rosa">
+      <h3>RN-03 · Credencial en sitio</h3>
+      <div class="pasos" style="margin:1em 0">
+        <div class="paso">Alta en sitio o sin foto</div><span class="flecha">→</span>
+        <div class="paso">Pre-permiso</div><span class="flecha">→</span>
+        <div class="paso">Cámara <code>user</code></div><span class="flecha">→</span>
+        <div class="paso">Foto 600 px</div><span class="flecha">→</span>
+        <div class="paso ok">Gafete con folio y código</div>
+      </div>
+      <p>Usa piezas de 3 compañeros: <code>App.prePermiso</code> (Francisco), <code>Camara</code> (Cristian) y <code>DB</code> (Maximiliano).</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-parte="Reglas y vistas" data-ponente="Viridiana" data-m="4">
+  <h2>RN-04 y RN-05: <span>recepción de proveedores</span></h2>
+  <div class="dos">
+    <div>
+      <h3>¿Dónde se descargó? (RN-04)</h3>
+      <table>
+        <tr><th>Situación</th><th>Resultado</th></tr>
+        <tr><td>Puerta exterior, ≤ 100 m</td><td><span class="chip verde">dentro_zona</span></td></tr>
+        <tr><td>Puerta exterior, &gt; 100 m</td><td><span class="chip rojo">fuera_zona_descarga</span></td></tr>
+        <tr><td><code>esInteriorSinGPS: true</code></td><td><span class="chip ambar">plan_b_manual</span> → escribir andén</td></tr>
+        <tr><td>GPS da <code>TIMEOUT</code></td><td><span class="chip ambar">plan_b_manual</span> → escribir andén</td></tr>
+      </table>
+    </div>
+    <div>
+      <h3>¿Llegó bien? (RN-05)</h3>
+      <div class="concepto">
+        <p class="tit">📸 Foto obligatoria si…</p>
+        <ul>
+          <li><code>condicionEntrega</code> es <code>incompleta</code> o <code>danada</code>, <b>o</b></li>
+          <li><code>cantidadRecibida &lt; cantidadPactada</code></li>
+        </ul>
+        <p style="margin-top:.6em">El botón "Firmar recepción" queda <b>deshabilitado</b> hasta que haya al menos 1 foto con la cámara trasera (800 px).</p>
+      </div>
+      <p class="nota">Propuesta D1: esta vista podría pasar a Cristian, porque usa mucha cámara y GPS.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-parte="Reglas y vistas" data-ponente="Viridiana" data-m="4">
+  <h2>Encuesta kiosco <span>y tablero</span></h2>
+  <div class="dos">
+    <div class="card rosa">
+      <h3>⭐ RN-07 · Encuesta de salida</h3>
+      <ul>
+        <li>Estrellas del 1 al 5 y listo: rápida para que la gente sí conteste.</li>
+        <li>Al enviar: se guarda en <code>outbox_logistica_encuestas</code> como <code>encuesta_salida</code>.</li>
+        <li>El formulario <b>se reinicia solo</b>: el teléfono queda fijo en la salida (modo kiosco).</li>
+        <li>No necesita red: se envía cuando vuelva.</li>
+      </ul>
+    </div>
+    <div class="card rosa">
+      <h3>📊 Tablero</h3>
+      <ul>
+        <li>Aforo por sala: actual / cupo.</li>
+        <li>Total de ingresos y recepciones con incidencia.</li>
+        <li>Promedio de satisfacción.</li>
+        <li><b>Pendientes vs. sincronizados:</b> se actualiza al recibir el <code>postMessage</code> del SW.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="concepto" style="margin-top:2.4vh">
+    <p class="tit">💡 Datos de prueba (<code>data/*.json</code>)</p>
+    <p>1 evento, 3–4 salas (una con cupo 2 para probar el lleno), 15–20 asistentes (algunos sin foto), 4 proveedores y una puerta con <code>esInteriorSinGPS: true</code>. Así se puede demostrar <b>cada regla</b>.</p>
+  </div>
+</section>
+
+<section class="slide" data-parte="Reglas y vistas" data-ponente="Viridiana" data-m="4">
+  <h2>Repaso: <span>reglas y vistas</span></h2>
+  <div class="repaso">
+    <details><summary>¿Cómo se evita el doble check-in sin internet?</summary><p>Se revisa al mismo tiempo el padrón local y el <code>outbox_accesos</code> (por el índice <code>folioBoleto</code>). Si ya hay un ingreso hoy en esa sala, se bloquea y se muestra la hora.</p></details>
+    <details><summary>¿Cómo sabes el aforo si no hay red?</summary><p>Aforo del JSON + ingresos de esa sala guardados en el outbox. Si eso llega al <code>cupoMaximo</code>, se bloquea y se sugiere otra sala.</p></details>
+    <details><summary>¿Cuándo es obligatoria la foto de evidencia?</summary><p>Cuando la entrega es <code>incompleta</code> o <code>danada</code>, o cuando se recibió menos de lo pactado. Sin la foto no se puede firmar.</p></details>
+    <details><summary>¿Qué pasa si el proveedor está en un muelle subterráneo?</summary><p>La puerta tiene <code>esInteriorSinGPS: true</code> (o el GPS da TIMEOUT), así que se activa el Plan B: el staff escribe el número de andén.</p></details>
+    <details><summary>¿Por qué la encuesta se reinicia sola?</summary><p>Para usarla en modo kiosco: un teléfono fijo en la salida donde cada persona contesta y el siguiente encuentra el formulario limpio.</p></details>
+  </div>
+</section>
+
+<!-- ======================================================
+     PARTE 7 · TODO JUNTO (TODOS)
+     ====================================================== -->
+
+<section class="slide hero" data-parte="Todo junto" data-ponente="Todos">
+  <p class="etiqueta">Parte 7 · Todos</p>
+  <h1>Todo <span>junto</span></h1>
+  <p class="sub">Cómo se conectan las 4 partes, qué puede salir mal y a dónde vamos</p>
+</section>
+
+<section class="slide" data-parte="Todo junto" data-ponente="Todos">
+  <h2>Un check-in, <span>de principio a fin</span></h2>
+  <table>
+    <tr><th>#</th><th>Qué pasa</th><th>Pieza</th><th>De quién</th></tr>
+    <tr><td>0</td><td>La app abre en Modo Avión porque el App Shell y el padrón están en caché</td><td><code>sw.js</code> · caché</td><td><span class="chip">Francisco</span></td></tr>
+    <tr><td>1</td><td>El staff escribe el folio en la vista Acceso</td><td><code>vistas/acceso.js</code></td><td><span class="chip rosa">Viridiana</span></td></tr>
+    <tr><td>2</td><td>Se valida doble check-in y aforo contra padrón y outbox</td><td><code>Reglas</code> + <code>DB</code></td><td><span class="chip rosa">Viridiana</span> <span class="chip teal">Maximiliano</span></td></tr>
+    <tr><td>3</td><td>No tiene foto: tarjeta de pre-permiso y cámara frontal</td><td><code>App.prePermiso</code> + <code>Camara</code></td><td><span class="chip">Francisco</span> <span class="chip ambar">Cristian</span></td></tr>
+    <tr><td>4</td><td>La foto se comprime y aparece la credencial digital</td><td><code>Camara.capturar</code></td><td><span class="chip ambar">Cristian</span></td></tr>
+    <tr><td>5</td><td>El ingreso se guarda en <code>outbox_accesos</code> como <code>pendiente</code></td><td><code>DB.guardar</code></td><td><span class="chip teal">Maximiliano</span></td></tr>
+    <tr><td>6</td><td>Se registra la sincronización para cuando vuelva la red</td><td><code>Sync.encolar</code></td><td><span class="chip ambar">Cristian</span></td></tr>
+    <tr><td>7</td><td>Vuelve la red (app cerrada): el SW envía y marca <code>sincronizado</code></td><td>evento <code>sync</code></td><td><span class="chip ambar">Cristian</span> <span class="chip teal">Maximiliano</span></td></tr>
+    <tr><td>8</td><td>El SW avisa y el tablero se actualiza</td><td><code>postMessage</code> + tablero</td><td><span class="chip ambar">Cristian</span> <span class="chip rosa">Viridiana</span></td></tr>
+  </table>
+</section>
+
+<section class="slide" data-parte="Todo junto" data-ponente="Todos">
+  <h2>Riesgos <span>y cómo los cubrimos</span></h2>
+  <table>
+    <tr><th>Riesgo</th><th>Plan</th></tr>
+    <tr><td>iPhone no tiene Background Sync</td><td>Respaldo con <code>online</code>; la demo con la app cerrada va en el Android de Francisco</td></tr>
+    <tr><td>Un envío falla y se duplican los demás</td><td>Envío y marcado por registro, más folio único</td></tr>
+    <tr><td>MockAPI no acepta fotos grandes</td><td>Probarlo la primera semana; si falla, la foto se queda en el teléfono (D7)</td></tr>
+    <tr><td>El GPS no responde en interiores</td><td>Timeout propio y Plan B con andén manual (RN-04)</td></tr>
+    <tr><td>Borrar cachés de otras PWAs del dominio</td><td>Prefijo <code>eventlogix-</code> y borrar solo esas en <code>activate</code></td></tr>
+    <tr><td>Commits amontonados al final</td><td>Ramas cortas, 42 Issues y revisión en menos de 24 h</td></tr>
+    <tr><td>Alguien no puede explicar su código</td><td>Cada quien escribe lo suyo, explica su PR, y usamos esta guía para estudiar</td></tr>
+  </table>
+</section>
+
+<section class="slide" data-parte="Todo junto" data-ponente="Todos">
+  <h2>Decisiones <span>pendientes</span></h2>
+  <table>
+    <tr><th>#</th><th>Tema</th><th>Propuesta</th></tr>
+    <tr><td>D1</td><td>Reparto</td><td><code>vistas/proveedores.js</code> (RN-04 y 05) pasa a Cristian para equilibrar la carga</td></tr>
+    <tr><td>D2</td><td>Duplicados</td><td>Guardar intentos bloqueados como <code>duplicado_bloqueado</code>; el sync los ignora</td></tr>
+    <tr><td>D3</td><td>Zona de descarga</td><td>Campos <code>validacionZona</code> y <code>andenManual</code></td></tr>
+    <tr><td>D4</td><td>Aforo offline</td><td>Aforo del JSON + ingresos de esa sala en el outbox</td></tr>
+    <tr><td>D5</td><td>"Turno actual"</td><td>Un folio entra una vez por sala por día del evento</td></tr>
+    <tr><td>D6</td><td>Tablero</td><td>Network First contra la API; sin red muestra lo local</td></tr>
+    <tr><td>D7</td><td>Fotos en la API</td><td>Si MockAPI no las acepta, solo viaja el folio</td></tr>
+  </table>
+  <p class="nota">Se votan en el grupo; quien la resuelva actualiza <code>docs/plan-de-trabajo.md</code> y <code>docs/contratos.md</code>.</p>
+</section>
+
+<section class="slide" data-parte="Todo junto" data-ponente="Todos">
+  <h2>Fases <span>y hitos</span></h2>
+  <div class="timeline">
+    <div class="fase ahora" data-n="0"><h3>Arranque</h3><p>Repo, ramas protegidas, Project, invitaciones y <code>git config</code>.</p><div class="chips"><span class="chip ambar">Estamos aquí</span></div></div>
+    <div class="fase" data-n="1"><h3>Base en paralelo</h3><p>Cada quien con sus contratos, usando datos falsos si hace falta.</p><div class="chips"><span class="chip">v0.1.0 shell</span><span class="chip">v0.2.0 módulos</span></div></div>
+    <div class="fase" data-n="2"><h3>Integración</h3><p>Vistas + DB + cámara + GPS + sync. Mejor en una sesión juntos.</p><div class="chips"><span class="chip">v0.3.0 offline</span></div></div>
+    <div class="fase" data-n="3"><h3>Pruebas</h3><p>Ensayo completo de la defensa en Android y iPhone, dos veces.</p></div>
+    <div class="fase" data-n="4"><h3>Cierre</h3><p>README completo, consola limpia y checklist final.</p><div class="chips"><span class="chip verde">v1.0.0 entrega</span></div></div>
+  </div>
+</section>
+
+<section class="slide" data-parte="Todo junto" data-ponente="Todos">
+  <h2>La defensa: <span>para lo que estudiamos</span></h2>
+  <div class="dos">
+    <div>
+      <h3>Demo en equipo · 5 min</h3>
+      <div class="pasos">
+        <div class="paso">Instalar</div><span class="flecha">→</span>
+        <div class="paso resalta">✈️ Modo Avión</div><span class="flecha">→</span>
+        <div class="paso">Alta con cámara frontal</div><span class="flecha">→</span>
+        <div class="paso">Doble check-in bloqueado</div><span class="flecha">→</span>
+        <div class="paso">Proveedor incompleto + foto + GPS</div><span class="flecha">→</span>
+        <div class="paso">Cerrar app y quitar Modo Avión</div><span class="flecha">→</span>
+        <div class="paso ok">Sync solo ✓</div>
+      </div>
+    </div>
+    <div>
+      <h3>Interrogatorio · 90 s por persona</h3>
+      <ul>
+        <li>Te preguntan <b>sobre tu código</b> y te pueden pedir <b>cambiar algo en vivo</b>.</li>
+        <li>Los repasos de cada parte son las preguntas más probables.</li>
+        <li>Estudia también las partes de los demás: la demo es de todos.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="frase">Regla del equipo: <b>no subas nada que no entiendas.</b> Si usas ayuda, que sea para aprender, no para copiar.</p>
+</section>
+
+<section class="slide" data-parte="Todo junto" data-ponente="Todos">
+  <h2>Checklist <span>antes de entregar</span></h2>
+  <ul class="checks">
+    <li>Sin <code>async</code>/<code>await</code> en <code>js/</code> ni <code>sw.js</code></li>
+    <li>Ninguna ruta empieza con <code>/</code></li>
+    <li>Sin librerías externas</li>
+    <li>Iconos exactos de 192, 512 y 180 (iOS)</li>
+    <li>No pide cámara ni GPS al abrir</li>
+    <li>Consola limpia en la URL de Pages</li>
+    <li>Instalada y probada en Android <b>y</b> iPhone</li>
+    <li>README con stores, reglas, caché y equipo</li>
+    <li>Los 4 en <i>Contributors</i>, parejos</li>
+    <li>Versión final en <code>main</code> y <code>prod</code>, etiqueta <code>v1.0.0</code></li>
+  </ul>
+</section>
+
+<section class="slide" data-parte="Todo junto" data-ponente="Todos">
+  <h2>Desde hoy, <span>cada quien</span></h2>
+  <div class="dos">
+    <div class="card ambar">
+      <h3>Cristian · terminar la Fase 0</h3>
+      <ul>
+        <li>Subir la documentación y crear <code>develop</code>, <code>main</code> y <code>prod</code>.</li>
+        <li>Proteger las ramas y activar GitHub Pages.</li>
+        <li>Crear las 42 Issues y el Project.</li>
+        <li>Invitar a cada quien al repo y al Project.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Todos</h3>
+      <ul>
+        <li>Aceptar la invitación al repo.</li>
+        <li><code>git config</code> con el correo verificado de tu GitHub.</li>
+        <li>Leer <code>CONTRIBUTING.md</code> y <code>docs/contratos.md</code>.</li>
+        <li>Votar D1–D7 en el grupo.</li>
+        <li>Estudiar esta guía, sobre todo los repasos.</li>
+        <li>Tomar tu primera Issue y abrir tu primer PR a <code>develop</code>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide hero" data-parte="Cierre">
+  <p class="etiqueta">EventLogix</p>
+  <h1>¡A <span>darle</span>! 🚀</h1>
+  <p class="sub">Todo lo de esta guía también está en el repositorio.</p>
+  <div class="links">
+    <a href="https://github.com/AmauriGC/EventLogix" target="_blank" rel="noopener">github.com/AmauriGC/EventLogix</a>
+    <a href="https://github.com/AmauriGC/EventLogix/blob/develop/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md · guía de Git</a>
+    <a href="https://github.com/AmauriGC/EventLogix/blob/develop/docs/contratos.md" target="_blank" rel="noopener">docs/contratos.md · funciones y datos</a>
+    <a href="https://github.com/AmauriGC/EventLogix/blob/develop/docs/defensa.md" target="_blank" rel="noopener">docs/defensa.md · guion de la demo</a>
+  </div>
+</section>
+
+<div class="marca" aria-hidden="true">
+  <svg viewBox="0 0 32 24"><path d="M3 2h26a2 2 0 0 1 2 2v5a3 3 0 0 0 0 6v5a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-5a3 3 0 0 0 0-6V4a2 2 0 0 1 2-2z" fill="#4F46E5"/><path d="M11 5v14" stroke="#fff" stroke-width="1.6" stroke-dasharray="2 2"/></svg>
+  EventLogix
+</div>
+<div class="seccion" id="seccion"></div>
+<div class="controles">
+  <button onclick="location.href='../'" aria-label="Volver al selector" title="Volver al selector">⌂</button>
+  <button id="ant" aria-label="Anterior">←</button>
+  <button id="sig" aria-label="Siguiente">→</button>
+  <button id="full" aria-label="Pantalla completa">⛶</button>
+</div>
+<div class="contador" id="contador"></div>
+<div class="barra" id="barra"></div>
+
+<script>
+  var slides = document.querySelectorAll('.slide');
+  var actual = 0;
+
+  function mostrar(i) {
+    actual = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach(function (s, n) {
+      s.classList.toggle('activa', n === actual);
+      s.classList.toggle('previa', n < actual);
+    });
+    var s = slides[actual];
+    var pill = document.getElementById('seccion');
+    pill.textContent = s.dataset.ponente ? s.dataset.ponente + ' · ' + s.dataset.parte : (s.dataset.parte || '');
+    pill.dataset.m = s.dataset.m || '';
+    pill.classList.toggle('con-ponente', !!s.dataset.ponente);
+    document.getElementById('contador').textContent = (actual + 1) + ' / ' + slides.length;
+    document.getElementById('barra').style.width = ((actual + 1) / slides.length * 100) + '%';
+    document.body.classList.toggle('en-hero', s.classList.contains('hero'));
+    history.replaceState(null, '', '#' + (actual + 1));
+  }
+
+  function pantallaCompleta() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.target.tagName === 'SUMMARY') return;   // Enter/espacio abren la respuesta
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].indexOf(e.key) !== -1) mostrar(actual + 1);
+    if (['ArrowLeft', 'PageUp', 'Backspace'].indexOf(e.key) !== -1) mostrar(actual - 1);
+    if (e.key === 'Home') mostrar(0);
+    if (e.key === 'End') mostrar(slides.length - 1);
+    if (e.key === 'f') pantallaCompleta();
+    if (e.key === 'Escape' && !document.fullscreenElement) location.href = '../';
+  });
+
+  var inicioX = null;
+  document.addEventListener('touchstart', function (e) { inicioX = e.touches[0].clientX; });
+  document.addEventListener('touchend', function (e) {
+    if (inicioX === null) return;
+    var dx = e.changedTouches[0].clientX - inicioX;
+    if (Math.abs(dx) > 50) mostrar(actual + (dx < 0 ? 1 : -1));
+    inicioX = null;
+  });
+
+  document.getElementById('ant').onclick = function () { mostrar(actual - 1); };
+  document.getElementById('sig').onclick = function () { mostrar(actual + 1); };
+  document.getElementById('full').onclick = pantallaCompleta;
+
+  mostrar((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>
