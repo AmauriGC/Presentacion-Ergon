@@ -603,7 +603,9 @@
     <table>
       <tr><th>Archivo</th><th>Para qué sirve</th></tr>
       <tr><td><code>README.md</code></td><td>Portada del repo: qué es, equipo, links</td></tr>
-      <tr><td><code>CONTRIBUTING.md</code></td><td><b>La guía de Git.</b> Léanla primero</td></tr>
+      <tr><td><code>AGENTS.md</code></td><td>Lo primero que lee cualquier IA: reglas del profe, arquitectura y Git</td></tr>
+      <tr><td><code>CONTRIBUTING.md</code></td><td><b>Guía rápida.</b> Léanla primero</td></tr>
+      <tr><td><code>docs/git/</code></td><td>Flujo de Git, commits y qué no subir (como en Ergon)</td></tr>
       <tr><td><code>docs/plan-de-trabajo.md</code></td><td>Tareas de cada quien, fases y decisiones</td></tr>
       <tr><td><code>docs/contratos.md</code></td><td>Funciones de cada módulo y modelo de datos</td></tr>
       <tr><td><code>docs/despliegue.md</code></td><td>Dónde se publica y qué cuidar</td></tr>
@@ -650,14 +652,14 @@
     <div class="paso">Commits chicos<small>1 idea c/u</small></div><span class="flecha">→</span>
     <div class="paso resalta">PR a develop<small>Closes #n</small></div><span class="flecha">→</span>
     <div class="paso">Revisión<small>1 compañero</small></div><span class="flecha">→</span>
-    <div class="paso ok">Rebase and merge<small>Issue cerrada</small></div>
+    <div class="paso ok">Merge commit<small>Issue cerrada</small></div>
   </div>
-<pre><code>git switch develop &amp;&amp; git pull
+<pre><code>git switch develop &amp;&amp; git pull --no-rebase
 git switch -c <span class="ok">feat/geo-haversine</span>              <span class="com"># tipo/modulo-que-haces</span>
 <span class="com"># ... trabajas ...</span>
 git add js/geo-helper.js                           <span class="com"># solo TUS archivos</span>
 git commit -m <span class="ok">"feat(geo): calcular distancia con fórmula de haversine"</span>
-git fetch origin &amp;&amp; git rebase origin/develop      <span class="com"># ponerte al día, mínimo 1 vez al día</span>
+git fetch origin &amp;&amp; git merge origin/develop       <span class="com"># ponerte al día ANTES de subir</span>
 git push -u origin feat/geo-haversine
 gh pr create --base develop                        <span class="com"># o el botón "Compare &amp; pull request"</span></code></pre>
 </section>
@@ -680,11 +682,11 @@ gh pr create --base develop                        <span class="com"># o el bot�
       <ul>
         <li>Push directo a <code>develop</code>, <code>main</code> o <code>prod</code>: todo entra por PR.</li>
         <li>Fusionar sin 1 aprobación o con comentarios sin resolver.</li>
-        <li>Reescribir o borrar esas ramas.</li>
+        <li>Reescribir o borrar esas ramas. Tampoco hacemos <code>rebase</code> ni <code>--force</code> en ramas publicadas.</li>
       </ul>
       <div class="concepto" style="margin-top:2vh">
-        <p class="tit">💡 ¿Por qué "Rebase and merge"?</p>
-        <p>Pega tus commits uno por uno en <code>develop</code> y <b>cada uno conserva a su autor</b>. Con <i>squash</i> se juntarían en uno y se perdería el historial que revisa el profe.</p>
+        <p class="tit">💡 ¿Por qué "merge commit" y nunca <code>--force</code>?</p>
+        <p>El merge conserva tus commits tal cual y <b>cada uno con su autor</b>; con <i>squash</i> se juntarían en uno. Y como nunca reescribimos historia (ni <code>rebase</code> ni <code>--force</code>), nadie borra trabajo ajeno. Así lo hicimos en Ergon.</p>
       </div>
     </div>
   </div>
