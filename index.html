@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presentaciones · Cristian Gonzaga</title>
+<meta name="description" content="Presentaciones de proyectos de la UTEZ 10A: Ergon y EventLogix.">
+<script>
+  // Enlaces viejos (…/Presentacion-Ergon/#12) apuntaban a la de Ergon: se respetan.
+  if (/^#\d+$/.test(location.hash)) location.replace('./ergon/' + location.hash);
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fondo: #0B0D1A;
+    --texto: #F3F4F8;
+    --suave: #A0A6BD;
+    --borde: rgba(255, 255, 255, .1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255, 255, 255, .06) 1px, transparent 0) 0 0 / 24px 24px,
+      radial-gradient(ellipse at 15% 0%, rgba(21, 101, 192, .28), transparent 55%),
+      radial-gradient(ellipse at 90% 100%, rgba(124, 58, 237, .25), transparent 55%),
+      var(--fondo);
+    color: var(--texto);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    padding: 8vh 6vw 5vh;
+  }
+  header { margin-bottom: 5vh; }
+  .etiqueta { color: var(--suave); letter-spacing: .24em; text-transform: uppercase; font-weight: 700; font-size: .85rem; margin-bottom: 1.2vh; }
+  h1 { font-family: "Space Grotesk", sans-serif; font-size: clamp(2.2rem, 5.5vw, 4.2rem); letter-spacing: -.03em; line-height: 1.05; }
+  h1 span { background: linear-gradient(90deg, #64B5F6, #A78BFA, #FBBF24); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  header p { color: var(--suave); margin-top: 1.4vh; font-size: clamp(.95rem, 1.6vw, 1.15rem); }
+
+  .lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2.2vw; flex: 1; align-content: start; }
+
+  .pres {
+    position: relative; display: flex; flex-direction: column; text-decoration: none; color: inherit;
+    border-radius: 22px; overflow: hidden; border: 1px solid var(--borde);
+    background: rgba(255, 255, 255, .03);
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    outline: none;
+  }
+  .pres:hover, .pres:focus-visible { transform: translateY(-6px); border-color: rgba(255, 255, 255, .28); }
+  .pres.ergon:hover, .pres.ergon:focus-visible { box-shadow: 0 24px 60px rgba(21, 101, 192, .4); }
+  .pres.eventlogix:hover, .pres.eventlogix:focus-visible { box-shadow: 0 24px 60px rgba(124, 58, 237, .4); }
+
+  .portada { aspect-ratio: 16 / 9; position: relative; padding: 7% 8%; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+  .ergon .portada {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 91 100'%3E%3Cpolygon points='45.5,0 91,25 91,75 45.5,100 0,75 0,25' fill='white' fill-opacity='.07'/%3E%3C/svg%3E") 108% -30% / 46% no-repeat,
+      linear-gradient(135deg, #0D47A1 0%, #1565C0 55%, #1E88E5 100%);
+  }
+  .eventlogix .portada {
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255, 255, 255, .12) 1px, transparent 0) 0 0 / 18px 18px,
+      radial-gradient(ellipse at 85% 20%, rgba(245, 158, 11, .35), transparent 50%),
+      linear-gradient(135deg, #1E1B4B 0%, #3730A3 50%, #7C3AED 100%);
+  }
+  .portada .icono { position: absolute; top: 9%; right: 8%; width: 22%; max-width: 110px; filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .3)); }
+  .portada small { color: rgba(255, 255, 255, .75); letter-spacing: .2em; text-transform: uppercase; font-weight: 700; font-size: clamp(.62rem, 1vw, .75rem); }
+  .portada h2 { font-family: "Space Grotesk", sans-serif; font-size: clamp(1.8rem, 3.6vw, 2.8rem); letter-spacing: -.03em; color: #fff; }
+  .ergon .portada h2 span { color: #A5D6A7; }
+  .eventlogix .portada h2 span { color: #F59E0B; }
+
+  .info { padding: 1.3em 1.4em 1.5em; display: grid; gap: .8em; flex: 1; }
+  .info p { color: var(--suave); line-height: 1.5; font-size: clamp(.9rem, 1.3vw, 1rem); }
+  .chips { display: flex; flex-wrap: wrap; gap: .4em; }
+  .chip { padding: .25em .7em; border-radius: 999px; font-size: .78rem; font-weight: 600; background: rgba(255, 255, 255, .07); border: 1px solid var(--borde); color: #D8DBE8; }
+  .pie { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: .4em; }
+  .tecla { font-size: .8rem; color: var(--suave); }
+  .tecla kbd { font-family: inherit; font-weight: 700; color: var(--texto); background: rgba(255, 255, 255, .08); border: 1px solid var(--borde); border-bottom-width: 3px; border-radius: 6px; padding: .05em .5em; margin-right: .3em; }
+  .ir { font-weight: 700; display: inline-flex; align-items: center; gap: .4em; }
+  .ergon .ir { color: #64B5F6; }
+  .eventlogix .ir { color: #FBBF24; }
+  .pres:hover .ir span, .pres:focus-visible .ir span { transform: translateX(4px); }
+  .ir span { transition: transform .25s; }
+  .nuevo { position: absolute; top: 1em; left: 1em; z-index: 1; background: #FBBF24; color: #1E1B4B; font-weight: 800; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; padding: .3em .7em; border-radius: 999px; }
+
+  footer { margin-top: 5vh; color: var(--suave); font-size: .85rem; display: flex; flex-wrap: wrap; gap: .5em 1.5em; justify-content: space-between; }
+  footer kbd { font-family: inherit; font-weight: 700; color: var(--texto); background: rgba(255, 255, 255, .08); border: 1px solid var(--borde); border-radius: 5px; padding: 0 .4em; }
+
+  @media (prefers-reduced-motion: reduce) { .pres, .ir span { transition: none; } }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="etiqueta">UTEZ · 10A</p>
+  <h1>Elige una <span>presentación</span></h1>
+  <p>Dentro de cada una: flechas o swipe para avanzar, <b>F</b> pantalla completa y <b>⌂</b> o <b>Esc</b> para volver aquí.</p>
+</header>
+
+<main class="lista">
+
+  <a class="pres eventlogix" href="./eventlogix/" data-tecla="1">
+    <span class="nuevo">Nueva</span>
+    <div class="portada">
+      <svg class="icono" viewBox="0 0 32 24" aria-hidden="true"><path d="M3 2h26a2 2 0 0 1 2 2v5a3 3 0 0 0 0 6v5a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-5a3 3 0 0 0 0-6V4a2 2 0 0 1 2-2z" fill="#fff"/><path d="M11 5v14" stroke="#4F46E5" stroke-width="1.6" stroke-dasharray="2 2"/><rect x="15" y="8" width="11" height="2.4" rx="1.2" fill="#4F46E5"/><rect x="15" y="13" width="7" height="2.4" rx="1.2" fill="#F59E0B"/></svg>
+      <small>Desarrollo de PWA · Equipo</small>
+      <h2>Event<span>Logix</span></h2>
+    </div>
+    <div class="info">
+      <p>Guía de estudio del equipo: el problema, cómo funciona cada módulo y para qué sirve cada pieza. Cada quien expone su parte, con repasos para la defensa.</p>
+      <div class="chips"><span class="chip">PWA</span><span class="chip">Offline-first</span><span class="chip">Guía de estudio</span><span class="chip">57 diapositivas</span></div>
+      <div class="pie"><span class="tecla"><kbd>1</kbd>para abrir</span><span class="ir">Presentar <span>→</span></span></div>
+    </div>
+  </a>
+
+  <a class="pres ergon" href="./ergon/" data-tecla="2">
+    <div class="portada">
+      <svg class="icono" viewBox="0 0 91 100" aria-hidden="true"><polygon points="45.5,0 91,25 91,75 45.5,100 0,75 0,25" fill="#fff"/><text x="45.5" y="68" text-anchor="middle" font-size="53" font-weight="800" fill="#1565C0" font-family="Inter, sans-serif">E</text></svg>
+      <small>Integradora 10A · Equipo 2</small>
+      <h2><span>Ergon</span></h2>
+    </div>
+    <div class="info">
+      <p>Plataforma móvil de servicios técnicos. Demo en vivo y cómo la construimos: arquitectura, Git, pagos, despliegue y calidad.</p>
+      <div class="chips"><span class="chip">App móvil</span><span class="chip">Integradora</span><span class="chip">44 diapositivas</span></div>
+      <div class="pie"><span class="tecla"><kbd>2</kbd>para abrir</span><span class="ir">Presentar <span>→</span></span></div>
+    </div>
+  </a>
+
+</main>
+
+<footer>
+  <span>Cristian Gonzaga · UTEZ</span>
+  <span>Atajos: <kbd>1</kbd> EventLogix · <kbd>2</kbd> Ergon</span>
+</footer>
+
+<script>
+  document.addEventListener('keydown', function (e) {
+    var destino = document.querySelector('.pres[data-tecla="' + e.key + '"]');
+    if (destino) location.href = destino.getAttribute('href');
+  });
+</script>
+</body>
+</html>

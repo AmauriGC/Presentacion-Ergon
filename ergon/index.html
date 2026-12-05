@@ -1058,6 +1058,7 @@ storeFile=/home/&lt;usuario&gt;/upload-keystore.jks</code></pre>
 
 <div class="marca" aria-hidden="true"><svg viewBox="0 0 91 100"><polygon points="45.5,0 91,25 91,75 45.5,100 0,75 0,25" fill="#1565C0"/><text x="45.5" y="68" text-anchor="middle" font-size="53" font-weight="800" fill="#fff" font-family="Inter, sans-serif">E</text></svg>Ergon</div>
 <div class="controles">
+  <button onclick="location.href='../'" aria-label="Volver al selector" title="Volver al selector">⌂</button>
   <button id="ant" aria-label="Anterior">←</button>
   <button id="sig" aria-label="Siguiente">→</button>
   <button id="full" aria-label="Pantalla completa">⛶</button>
@@ -1089,6 +1090,7 @@ storeFile=/home/&lt;usuario&gt;/upload-keystore.jks</code></pre>
     if (e.key === 'Home') mostrar(0);
     if (e.key === 'End') mostrar(slides.length - 1);
     if (e.key === 'f') pantallaCompleta();
+    if (e.key === 'Escape' && !document.fullscreenElement) location.href = '../';
   });
 
   let inicioX = null;
