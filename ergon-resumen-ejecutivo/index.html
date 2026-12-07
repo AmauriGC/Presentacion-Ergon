@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ergon · Resumen ejecutivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --azul: #1565C0;
+    --azul-oscuro: #0D47A1;
+    --azul-claro: #1E88E5;
+    --azul-suave: #E3F2FD;
+    --verde: #2E7D32;
+    --verde-claro: #43A047;
+    --verde-suave: #E8F5E9;
+    --ambar: #F9A825;
+    --rojo: #C62828;
+    --fondo: #F5F8FC;
+    --tarjeta: #FFFFFF;
+    --borde: #DCE5F0;
+    --texto: #0F1B2D;
+    --suave: #52627A;
+    --codigo: #0B1F3A;
+    --sombra: 0 6px 22px rgba(13, 71, 161, .08), 0 1px 3px rgba(13, 71, 161, .06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+  }
+  .slide {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 11vh 7vw 10vh;
+    overflow-y: auto;
+    opacity: 0; pointer-events: none;
+    transform: translateX(40px);
+    transition: opacity .45s ease, transform .45s ease;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 91 100'%3E%3Cpolygon points='45.5,0 91,25 91,75 45.5,100 0,75 0,25' fill='%231565C0' fill-opacity='.05'/%3E%3C/svg%3E") no-repeat right -6vw bottom -10vh / 42vh auto,
+      var(--fondo);
+  }
+  .slide.activa { opacity: 1; pointer-events: auto; transform: none; }
+  .slide.previa { transform: translateX(-40px); }
+  h1 { font-size: clamp(2.6rem, 7vw, 5.6rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.05; }
+  h2 {
+    font-size: clamp(1.6rem, 3.3vw, 2.6rem); font-weight: 800; letter-spacing: -.02em;
+    margin-bottom: 3.2vh; color: var(--texto);
+  }
+  h2::after {
+    content: ""; display: block; width: 64px; height: 5px; margin-top: .45em;
+    border-radius: 3px; background: linear-gradient(90deg, var(--azul), var(--verde-claro));
+  }
+  h2 span { color: var(--azul); }
+  h3 { font-size: clamp(1rem, 1.7vw, 1.3rem); font-weight: 700; margin-bottom: .5em; color: var(--azul-oscuro); }
+  p, li { font-size: clamp(.95rem, 1.65vw, 1.3rem); line-height: 1.55; }
+  ul { list-style: none; display: grid; gap: 1.2vh; }
+  li { position: relative; padding-left: 1.3em; }
+  li::before {
+    content: ""; position: absolute; left: 0; top: .55em; width: .62em; height: .7em;
+    background: var(--verde-claro);
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  }
+  small { color: var(--suave); }
+  b { color: var(--azul-oscuro); }
+  code {
+    font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    background: var(--azul-suave); color: var(--azul-oscuro);
+    padding: .08em .38em; border-radius: 5px; font-size: .86em;
+  }
+  pre {
+    background: var(--codigo); border-radius: 12px; padding: 1em 1.2em; overflow-x: auto;
+    font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    font-size: clamp(.68rem, 1.1vw, .92rem); line-height: 1.6; color: #DBE7F7;
+    box-shadow: var(--sombra); border-left: 4px solid var(--azul-claro);
+  }
+  pre code { background: none; padding: 0; color: inherit; font-size: 1em; }
+  pre .ok { color: #81C784; font-weight: 600; }
+  pre .com { color: #8AA4C8; }
+  pre .mal { color: #EF9A9A; }
+  .sub { color: var(--suave); margin-top: 2vh; }
+  .ponente {
+    position: absolute; top: 3.2vh; right: 4vw;
+    display: flex; align-items: center; gap: .5em;
+    background: var(--tarjeta); color: var(--azul);
+    border: 1px solid var(--borde); box-shadow: var(--sombra);
+    padding: .4em 1em; border-radius: 999px; font-weight: 600; font-size: clamp(.8rem, 1.25vw, 1rem);
+  }
+  .ponente::before { content: ""; width: .55em; height: .55em; border-radius: 50%; background: var(--verde-claro); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1.6vw; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5vw; align-items: start; }
+  .card {
+    background: var(--tarjeta); border-radius: 14px; padding: 1.1em 1.2em;
+    border: 1px solid var(--borde); border-top: 5px solid var(--azul);
+    box-shadow: var(--sombra);
+  }
+  .card.azul { border-top-color: var(--azul-claro); }
+  .card.verde { border-top-color: var(--verde); }
+  .card p, .card li { font-size: clamp(.85rem, 1.3vw, 1.05rem); color: var(--suave); }
+  .card ul { gap: .5em; }
+  .pasos { display: flex; flex-wrap: wrap; gap: .8vw; align-items: center; }
+  .paso {
+    background: var(--tarjeta); border: 1px solid var(--borde); box-shadow: var(--sombra);
+    border-radius: 12px; padding: .7em 1em; font-weight: 600;
+    font-size: clamp(.85rem, 1.45vw, 1.12rem); text-align: center;
+  }
+  .paso small { font-weight: 400; }
+  .paso.resalta { border: 2px solid var(--verde); background: var(--verde-suave); }
+  .flecha { color: var(--verde-claro); font-size: 1.4rem; font-weight: 700; }
+  .numero { font-size: clamp(2.3rem, 5.5vw, 4.2rem); font-weight: 800; color: var(--azul); letter-spacing: -.03em; }
+  table {
+    width: 100%; border-collapse: separate; border-spacing: 0; background: var(--tarjeta);
+    border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; box-shadow: var(--sombra);
+    font-size: clamp(.78rem, 1.25vw, 1.02rem);
+  }
+  th, td { text-align: left; padding: .6em .85em; border-bottom: 1px solid var(--borde); }
+  th { color: #fff; font-weight: 600; background: var(--azul); }
+  tr:last-child td { border-bottom: 0; }
+  tr:nth-child(even) td { background: #F8FBFF; }
+  td:first-child { font-weight: 600; color: var(--azul-oscuro); }
+  .agenda { gap: 1vh; }
+  .agenda li { display: flex; gap: 1em; padding-left: 1.3em; }
+  .agenda b { color: var(--azul); min-width: 9.5em; }
+  .equipo { display: flex; flex-wrap: wrap; gap: .6em; margin-top: 5vh; }
+  .ramas { display: grid; gap: .7em; max-width: 620px; }
+  .rama { display: flex; align-items: center; gap: 1em; }
+  .rama b {
+    min-width: 7em; text-align: center; padding: .45em .8em; border-radius: 8px; color: var(--texto);
+    background: var(--tarjeta); box-shadow: var(--sombra); font-family: "JetBrains Mono", Consolas, monospace;
+  }
+  .rama.prod b { border: 2px solid var(--rojo); }
+  .rama.test b { border: 2px solid var(--ambar); }
+  .rama.dev b { border: 2px solid var(--azul); }
+  .rama.feat b { border: 2px dashed var(--suave); }
+  .rama span { color: var(--suave); font-size: clamp(.85rem, 1.3vw, 1.05rem); }
+  .frase {
+    margin-top: 3vh; padding: 1em 1.3em; border-left: 4px solid var(--verde);
+    background: var(--verde-suave); border-radius: 0 10px 10px 0; font-style: italic;
+  }
+  .antes-despues { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1.5vw; align-items: center; margin-bottom: 3vh; }
+  .estado { border-radius: 12px; padding: .8em 1em; font-weight: 600; text-align: center; box-shadow: var(--sombra); }
+  .estado.antes { background: #FFEBEE; color: var(--rojo); border: 1px solid #FFCDD2; }
+  .estado.despues { background: var(--verde-suave); color: var(--verde); border: 1px solid #C8E6C9; }
+  .estado small { display: block; font-weight: 400; color: var(--suave); }
+
+  .hero {
+    color: #fff; align-items: flex-start;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 91 100'%3E%3Cpolygon points='45.5,0 91,25 91,75 45.5,100 0,75 0,25' fill='white' fill-opacity='.07'/%3E%3C/svg%3E") no-repeat right -8vw center / 75vh auto,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 91 100'%3E%3Cpolygon points='45.5,0 91,25 91,75 45.5,100 0,75 0,25' fill='white' fill-opacity='.05'/%3E%3C/svg%3E") no-repeat right 22vw top -12vh / 30vh auto,
+      linear-gradient(135deg, var(--azul-oscuro) 0%, var(--azul) 55%, var(--azul-claro) 100%);
+  }
+  .hero h1 { color: #fff; }
+  .hero h1 span { color: #A5D6A7; }
+  .hero .sub { color: rgba(255, 255, 255, .85); }
+  .hero .etiqueta {
+    color: #C8E6C9; letter-spacing: .22em; text-transform: uppercase; font-weight: 700;
+    font-size: .95rem; margin-bottom: 1.5vh;
+  }
+  .hero .equipo span {
+    background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .25);
+    padding: .42em 1em; border-radius: 999px; color: #fff; font-size: clamp(.8rem, 1.2vw, .98rem);
+  }
+  .hero .logo { width: clamp(70px, 11vh, 120px); height: auto; margin-bottom: 3vh; filter: drop-shadow(0 8px 20px rgba(0,0,0,.25)); }
+
+  .marca {
+    position: fixed; top: 3.2vh; left: 4vw; z-index: 3;
+    display: flex; align-items: center; gap: .55em;
+    font-weight: 800; font-size: 1.05rem; color: var(--azul); letter-spacing: -.02em;
+    transition: opacity .3s;
+  }
+  .marca svg { width: 26px; height: auto; }
+  body.en-hero .marca { opacity: 0; }
+
+  .barra {
+    position: fixed; left: 0; bottom: 0; height: 5px; z-index: 3;
+    background: linear-gradient(90deg, var(--azul), var(--verde-claro)); transition: width .4s;
+  }
+  .contador { position: fixed; right: 2vw; bottom: 2vh; color: var(--suave); font-size: .9rem; font-weight: 500; z-index: 3; }
+  body.en-hero .contador { color: rgba(255, 255, 255, .8); }
+  .controles { position: fixed; left: 2vw; bottom: 2vh; display: flex; gap: .5em; z-index: 3; }
+  .controles button {
+    background: var(--tarjeta); color: var(--azul); border: 1px solid var(--borde); border-radius: 10px;
+    padding: .5em .9em; cursor: pointer; font-size: 1rem; box-shadow: var(--sombra);
+  }
+  .controles button:hover { background: var(--azul-suave); }
+  @media (max-width: 760px) {
+    .dos, .antes-despues { grid-template-columns: 1fr; }
+    .slide { padding: 10vh 16px 12vh; justify-content: flex-start; }
+    .marca { left: 16px; }
+  }
+  /* ===== Extras del resumen ejecutivo ===== */
+  .tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6vw; }
+  .cuatro { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.4vw; }
+  .kpi { text-align: center; }
+  .kpi .numero { display: block; }
+  .kpi p { color: var(--suave); font-size: clamp(.82rem, 1.25vw, 1rem); }
+  .lead { font-size: clamp(1.05rem, 2vw, 1.55rem); line-height: 1.5; max-width: 62ch; margin-bottom: 3.5vh; }
+  .lead b { color: var(--azul); }
+  .card h3 small { display: block; font-weight: 500; color: var(--suave); font-size: .75em; margin-top: .2em; }
+  .card.reserva { border-top-style: dashed; background: #FBFCFE; }
+  .chip-mini {
+    display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    padding: .2em .65em; border-radius: 999px; margin-bottom: .6em;
+  }
+  .chip-mini.prin { background: var(--azul-suave); color: var(--azul-oscuro); }
+  .chip-mini.res { background: #FFF8E1; color: #8D6E00; }
+
+  /* Embudo de mercado potencial */
+  .embudo { display: grid; gap: .8vh; }
+  .nivel {
+    display: flex; justify-content: space-between; align-items: center; gap: 1em;
+    color: #fff; border-radius: 10px; padding: .65em 1.1em; margin: 0 auto; box-shadow: var(--sombra);
+    font-size: clamp(.85rem, 1.35vw, 1.08rem);
+  }
+  .nivel b { color: #fff; font-size: 1.25em; }
+  .nivel small { color: rgba(255, 255, 255, .85); }
+  .n1 { width: 100%; background: var(--azul-oscuro); }
+  .n2 { width: 90%; background: var(--azul); }
+  .n3 { width: 80%; background: var(--azul-claro); }
+  .n4 { width: 70%; background: var(--verde); }
+
+  /* Diagramas de flujo */
+  .flujo { display: grid; gap: .6vh; }
+  .fila { display: flex; align-items: center; gap: .8vw; }
+  .fila.inv { flex-direction: row-reverse; }
+  .fila .nodo { flex: 1; max-width: none; }
+  .fila .flecha { flex: none; }
+  .baja { text-align: right; padding-right: 6%; color: var(--verde-claro); font-size: 1.5rem; font-weight: 700; line-height: 1; }
+  .nodo {
+    background: var(--tarjeta); border: 1.5px solid var(--azul); border-radius: 10px;
+    padding: .75em .9em; font-weight: 600; text-align: center; box-shadow: var(--sombra);
+    font-size: clamp(.82rem, 1.35vw, 1.1rem); max-width: 12em;
+  }
+  .nodo small { display: block; font-weight: 400; color: var(--suave); font-size: .82em; }
+  .nodo.ini { border-radius: 999px; background: var(--azul); color: #fff; border-color: var(--azul); }
+  .nodo.fin { border-radius: 999px; background: var(--verde); color: #fff; border-color: var(--verde); }
+  .nodo.fin small, .nodo.ini small { color: rgba(255, 255, 255, .85); }
+  .nodo.dec {
+    background: #FFE9A8; border: 0; position: relative; padding: 2.1em 1.4em;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); box-shadow: none; color: #5D4300;
+  }
+  .rama-no {
+    margin-top: 2vh; display: flex; align-items: center; gap: .8em; flex-wrap: wrap;
+    font-size: clamp(.8rem, 1.2vw, .98rem); color: var(--suave);
+  }
+  .rama-no .tag { font-weight: 700; color: var(--rojo); background: #FFEBEE; border-radius: 6px; padding: .15em .55em; }
+  .rama-no .tag.si { color: var(--verde); background: var(--verde-suave); }
+
+  /* Organigrama */
+  .org { display: grid; justify-items: center; gap: 0; }
+  .org .caja {
+    background: var(--tarjeta); border: 1.5px solid var(--borde); border-top: 4px solid var(--azul);
+    border-radius: 10px; padding: .5em .8em; text-align: center; box-shadow: var(--sombra);
+    font-size: clamp(.8rem, 1.3vw, 1.08rem); min-width: 11em; padding: .7em 1em;
+  }
+  .org .caja b { display: block; color: var(--azul-oscuro); }
+  .org .caja span { color: var(--suave); }
+  .org .caja.top { border-top-color: var(--verde); background: var(--verde-suave); }
+  .org .caja.vac { border-style: dashed; border-top-style: solid; border-top-color: var(--suave); }
+  .org .caja.ext { border-style: dotted; border-top-style: solid; border-top-color: var(--ambar); }
+  .org .linea-v { width: 2px; height: 3.5vh; background: var(--azul); }
+  .org .ramas-org {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.4vw; position: relative; padding-top: 3.5vh; width: 100%;
+  }
+  .org .ramas-org::before {
+    content: ""; position: absolute; top: 0; left: 12.5%; right: 12.5%; height: 2px; background: var(--azul);
+  }
+  .org .col { display: grid; justify-items: center; position: relative; }
+  .org .col::before { content: ""; position: absolute; top: -3.5vh; width: 2px; height: 3.5vh; background: var(--azul); }
+  .leyenda { display: flex; gap: 1.5em; flex-wrap: wrap; margin-top: 4vh; color: var(--suave); font-size: .9rem; justify-content: center; }
+
+  /* Números grandes de la corrida */
+  .escenario { text-align: center; }
+  .escenario .numero { font-size: clamp(1.6rem, 3.4vw, 2.7rem); }
+  .escenario.malo .numero { color: var(--rojo); }
+  .escenario.bueno .numero { color: var(--verde); }
+  .positivo { color: var(--verde) !important; font-weight: 700; }
+  .negativo { color: var(--rojo) !important; font-weight: 700; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  .nota { color: var(--suave); font-size: clamp(.75rem, 1.05vw, .88rem); margin-top: 1.8vh; }
+  .veredicto {
+    display: inline-flex; align-items: center; gap: .6em; font-weight: 800;
+    font-size: clamp(1.2rem, 2.4vw, 1.9rem); color: var(--verde);
+    background: var(--verde-suave); border: 2px solid #C8E6C9; border-radius: 14px; padding: .4em 1em; margin-bottom: 3vh;
+  }
+  @media (max-width: 760px) {
+    .tres, .cuatro, .org .ramas-org { grid-template-columns: 1fr; }
+    .org .ramas-org::before, .org .col::before { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ PORTADA ============ -->
+
+<section class="slide hero">
+  <svg class="logo" viewBox="0 0 91 100" aria-hidden="true"><polygon points="45.5,0 91,25 91,75 45.5,100 0,75 0,25" fill="#fff"/><text x="45.5" y="68" text-anchor="middle" font-size="53" font-weight="800" fill="#1565C0" font-family="Inter, sans-serif">E</text></svg>
+  <p class="etiqueta">Plan de negocios · Emprendimiento</p>
+  <h1>Resumen <span>ejecutivo</span></h1>
+  <p class="sub">Ergon: plataforma móvil de servicios técnicos a domicilio</p>
+  <p class="sub">UTEZ · 10A · Equipo 2 CodeBuilders · Docente: Jeanett Ricaño Uribe</p>
+  <div class="equipo">
+    <span>Alexandro Cerón</span><span>Cristian Gonzaga</span><span>Roberto Gustavo Mejía</span>
+    <span>Leonardo Mijangos</span><span>Tomás Ramírez</span><span>Viridiana Portilla</span>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Contenido</h2>
+  <ul class="agenda">
+    <li><b>1. Resumen</b> La idea del negocio</li>
+    <li><b>2. Propuesta de valor</b> Qué ofrecemos y por qué nos van a preferir</li>
+    <li><b>3. Mercado objetivo</b> A quién va dirigido</li>
+    <li><b>4. Mercado potencial</b> Cuántos clientes hay y quién compite</li>
+    <li><b>5. Ventajas competitivas</b> Lo que nos hace difíciles de copiar</li>
+    <li><b>6. Sistema de negocios</b> Cómo funciona y cómo gana dinero</li>
+    <li><b>7. Equipo de trabajo</b> Organigrama</li>
+    <li><b>8. Recursos requeridos</b> Personas y dinero</li>
+    <li><b>9. Corrida y conclusión</b> ¿Conviene o no?</li>
+  </ul>
+</section>
+
+<!-- ============ 1. RESUMEN ============ -->
+
+<section class="slide">
+  <h2>1. Resumen de la <span>idea</span></h2>
+  <p class="lead"><b>Ergon</b> es una app para celular que conecta a los hogares de <b>Cuernavaca</b> que necesitan una reparación (albañilería, electricidad, plomería, electrodomésticos…) con <b>técnicos cercanos y verificados</b>. El cliente publica lo que necesita, recibe ofertas, acuerda el precio y paga en la app; <b>el dinero se le entrega al técnico solo cuando el cliente confirma que el trabajo quedó bien</b>.</p>
+  <div class="tres">
+    <div class="card kpi"><span class="numero">80 %</span><p>de los clientes encuestados batalla para encontrar un técnico de confianza</p></div>
+    <div class="card kpi verde"><span class="numero">96 %</span><p>se sentiría más seguro si el técnico tuviera su identidad verificada</p></div>
+    <div class="card kpi azul"><span class="numero">95 %</span><p>de los técnicos usaría una app que le muestre trabajos cerca</p></div>
+  </div>
+  <p class="nota">Fuente: encuestas propias a 46 clientes y 21 técnicos, octubre de 2026.</p>
+</section>
+
+<!-- ============ 2. PROPUESTA DE VALOR ============ -->
+
+<section class="slide">
+  <h2>2. Propuesta de <span>valor</span></h2>
+  <div class="dos">
+    <div class="card">
+      <h3>¿Qué vendemos?</h3>
+      <p>Un servicio de <b>intermediación segura</b>: encontrar, contratar y pagar a un técnico desde el celular, con estas garantías:</p>
+      <ul style="margin-top:1em">
+        <li>Técnicos y clientes verificados con INE y selfie.</li>
+        <li>Precio, alcance y hora de llegada acordados <b>antes</b> de empezar.</li>
+        <li>Código de 4 dígitos para iniciar: llega quien debe llegar.</li>
+        <li>Pago retenido hasta que el cliente confirma el trabajo.</li>
+      </ul>
+    </div>
+    <div class="card verde">
+      <h3>¿Por qué nos van a preferir?</h3>
+      <ul>
+        <li><b>El cliente</b> deja entrar a su casa a alguien identificado y no paga por un trabajo mal hecho (al 65 % ya le pasó).</li>
+        <li><b>El técnico</b> consigue clientes cerca de él y tiene su pago asegurado (al 38 % no le han pagado un trabajo terminado).</li>
+        <li>Los competidores son directorios o no verifican identidad ni protegen el pago. <b>Ergon hace las dos cosas.</b></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. MERCADO OBJETIVO ============ -->
+
+<section class="slide">
+  <h2>3. Mercado <span>objetivo</span></h2>
+  <div class="cuatro">
+    <div class="card">
+      <span class="chip-mini prin">Segmento 1 · Clientes</span>
+      <h3>Hogares de Cuernavaca<small>Personas de 25 a 55 años con smartphone</small></h3>
+      <p>Jefas y jefes de hogar que contratan reparaciones al menos una vez al año, sobre todo albañilería, electrodomésticos y electricidad. Valoran la seguridad y les preocupa meter a un desconocido a su casa.</p>
+    </div>
+    <div class="card verde">
+      <span class="chip-mini prin">Segmento 2 · Técnicos</span>
+      <h3>Técnicos independientes y cuadrillas<small>Oficios de 18 a 45 años, Cuernavaca</small></h3>
+      <p>Plomeros, electricistas, albañiles y reparadores que trabajan por su cuenta, consiguen clientes de boca en boca y quieren más trabajo cerca de casa con el pago asegurado.</p>
+    </div>
+    <div class="card reserva">
+      <span class="chip-mini res">Reserva A</span>
+      <h3>Pequeños negocios y oficinas<small>Locales, consultorios, restaurantes</small></h3>
+      <p>Necesitan mantenimiento rápido para no cerrar, prefieren técnicos identificados y comprobante del pago.</p>
+    </div>
+    <div class="card reserva">
+      <span class="chip-mini res">Reserva B</span>
+      <h3>Administradores de inmuebles<small>Condominios y casas en renta</small></h3>
+      <p>Coordinan muchas reparaciones al año en varias propiedades y necesitan seguimiento y evidencia de cada trabajo.</p>
+    </div>
+  </div>
+  <p class="nota">Los segmentos de reserva se activan si los principales no responden como esperamos en el piloto.</p>
+</section>
+
+<!-- ============ 4. MERCADO POTENCIAL ============ -->
+
+<section class="slide">
+  <h2>4. Mercado <span>potencial</span></h2>
+  <div class="dos">
+    <div class="embudo">
+      <div class="nivel n1"><span>Viviendas habitadas en Cuernavaca</span><b>114,637</b></div>
+      <div class="nivel n2"><span>Con celular e internet <small>(93.5 %)</small></span><b>107,186</b></div>
+      <div class="nivel n3"><span>Usarían la app <small>(87 %)</small></span><b>93,252</b></div>
+      <div class="nivel n4"><span>Pagarían en la app <small>(71.7 %)</small></span><b>66,861</b></div>
+    </div>
+    <div>
+      <div class="card verde kpi" style="margin-bottom:2vh"><span class="numero">≈ 133,700</span><p>servicios al año en Cuernavaca si cada hogar pide 2 reparaciones al año</p></div>
+      <ul>
+        <li>Meta del año 1: <b>6,000 servicios</b>, solo el 4.5 % del potencial.</li>
+        <li>Año 3: se suma la zona conurbada (Jiutepec, Temixco y Emiliano Zapata).</li>
+      </ul>
+    </div>
+  </div>
+  <p class="nota">Fuentes: INEGI, Censo 2020, y encuesta propia a clientes (n = 46). El supuesto de 2 servicios por hogar al año se valida en el piloto.</p>
+</section>
+
+<section class="slide">
+  <h2>4. Competencia <span>esperada</span></h2>
+  <table>
+    <tr><th>Competidor</th><th>Qué ofrece</th><th>Su punto débil</th><th class="n">Puntaje MPC</th></tr>
+    <tr><td>Cronoshare</td><td>Directorio: el cliente recibe hasta 4 cotizaciones</td><td>Solo valida correo y teléfono; no maneja el pago</td><td class="n">2.20</td></tr>
+    <tr><td>Apetoi</td><td>Precio fijo y garantía de 90 días</td><td>Poca presencia visible en Cuernavaca</td><td class="n">2.85</td></tr>
+    <tr><td>Mandy</td><td>App con pago y seguimiento</td><td>Solo iPhone; no dice cómo verifica</td><td class="n">2.75</td></tr>
+    <tr><td>Recomendación informal</td><td>“Mi vecino conoce a alguien”</td><td>Sin identidad, sin precio claro y sin garantía</td><td class="n">—</td></tr>
+    <tr><td>Ergon</td><td>Verificación + pago retenido + negociación</td><td>Marca nueva: hay que ganar reseñas</td><td class="n"><b>2.85</b></td></tr>
+  </table>
+  <p class="nota">MPC = Matriz de Perfil Competitivo (calificación de 1 a 4 en 8 factores). Fuente: estudio de competencia del equipo, octubre de 2026.</p>
+</section>
+
+<!-- ============ 5. VENTAJAS COMPETITIVAS ============ -->
+
+<section class="slide">
+  <h2>5. Ventajas <span>competitivas</span></h2>
+  <div class="dos">
+    <div>
+      <h3>Factores clave de éxito</h3>
+      <ul>
+        <li>Verificación de identidad con INE y selfie de cada usuario.</li>
+        <li>Pago retenido que se libera solo al confirmar.</li>
+        <li>Precio y tiempo acordados por escrito antes de iniciar.</li>
+        <li>Lanzamiento enfocado en los oficios más pedidos.</li>
+      </ul>
+    </div>
+    <div class="card verde">
+      <h3>Lo que no nos pueden copiar fácilmente</h3>
+      <p style="font-size:clamp(.95rem,1.5vw,1.2rem);color:var(--texto)">Una <b>red local de técnicos verificados uno por uno</b>, con su oficio avalado con fotos de trabajos y un <b>historial de calificaciones reales</b> en Cuernavaca.</p>
+      <p style="margin-top:1em">Una función de la app se copia en semanas; una red de confianza construida servicio por servicio tarda años. Cada técnico y cada reseña nueva hacen a Ergon más útil para el siguiente cliente.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. SISTEMA DE NEGOCIOS ============ -->
+
+<section class="slide">
+  <h2>6. Sistema de negocios · <span>proceso de venta</span></h2>
+  <p class="sub" style="margin:0 0 2.5vh">Así se vende un servicio, desde que el cliente pide ayuda hasta que Ergon cobra.</p>
+  <div class="flujo">
+    <div class="fila">
+      <div class="nodo ini">Cliente publica su necesidad<small>fotos, dirección y pin</small></div><div class="flecha">→</div>
+      <div class="nodo">Técnicos cercanos envían ofertas<small>precio, alcance y llegada</small></div><div class="flecha">→</div>
+      <div class="nodo">Se acuerda y el pago queda retenido</div><div class="flecha">→</div>
+      <div class="nodo">Técnico llega e inicia con el código</div>
+    </div>
+    <div class="baja">↓</div>
+    <div class="fila inv">
+      <div class="nodo">Técnico marca “Terminado”</div><div class="flecha">←</div>
+      <div class="nodo dec">¿Cliente conforme?</div><div class="flecha">←</div>
+      <div class="nodo fin">Se libera el pago y se califica<small>Ergon cobra su comisión</small></div>
+    </div>
+  </div>
+  <div class="rama-no">
+    <span class="tag si">Sí</span> se libera el pago (si el cliente no responde, se libera solo a los 10 min).
+    <span class="tag">No</span> un moderador revisa la evidencia, resuelve y registra la decisión.
+  </div>
+  <p class="nota">Paso previo: un moderador aprueba la cuenta de cada técnico y cliente (INE y selfie) antes de que pueda operar.</p>
+</section>
+
+<section class="slide">
+  <h2>6. Sistema de negocios · <span>proceso de producción</span></h2>
+  <p class="sub" style="margin:0 0 2.5vh">Nuestro “producto” es la app: se mejora en ciclos (sprints) de una semana.</p>
+  <div class="flujo">
+    <div class="fila">
+      <div class="nodo ini">Recibir requisitos y diseños<small>Product Owner</small></div><div class="flecha">→</div>
+      <div class="nodo">Planear la semana<small>Scrum Master</small></div><div class="flecha">→</div>
+      <div class="nodo">Programar la mejora<small>3 días</small></div>
+    </div>
+    <div class="baja">↓</div>
+    <div class="fila inv">
+      <div class="nodo">Probar en teléfonos Android<small>1 día</small></div><div class="flecha">←</div>
+      <div class="nodo dec">¿Pasa las pruebas?</div><div class="flecha">←</div>
+      <div class="nodo fin">Publicar nueva versión<small>revisión semanal</small></div>
+    </div>
+  </div>
+  <div class="rama-no">
+    <span class="tag si">Sí</span> se publica.
+    <span class="tag">No</span> se corrige el defecto y se vuelve a probar.
+  </div>
+  <div class="tres" style="margin-top:4vh">
+    <div class="card"><h3>Proveedor crítico</h3><p>Servidor en la nube (DigitalOcean, con Railway como respaldo).</p></div>
+    <div class="card azul"><h3>Capacidad del mes 1</h3><p>160 servicios; el límite es la verificación manual de cuentas.</p></div>
+    <div class="card verde"><h3>Oficina</h3><p>40 m² en Av. Río Mayo, Cuernavaca: desarrollo, verificación y soporte.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>6. ¿Cómo gana dinero <span>Ergon</span>?</h2>
+  <div class="antes-despues">
+    <div class="estado antes">Modelo original: margen de $1.30 por servicio<small>5 % de comisión, menos la pasarela de pago y el SMS</small></div>
+    <div class="flecha">→</div>
+    <div class="estado despues">Modelo ajustado: margen de $86.80 por servicio<small>ticket promedio de $600</small></div>
+  </div>
+  <div class="tres">
+    <div class="card"><h3>Comisión de 15 %</h3><p>Se descuenta al técnico: $90 por un servicio de $600. A cambio tiene clientes verificados y cobro asegurado.</p></div>
+    <div class="card azul"><h3>Cuota de protección: $25</h3><p>La paga el cliente en cada servicio y cubre la retención del pago y la verificación.</p></div>
+    <div class="card verde"><h3>Plan Pro: $299 al mes</h3><p>Opcional para técnicos: aparecen primero y tienen insignia destacada.</p></div>
+  </div>
+  <p class="nota">Además, los 6 socios no cobran sueldo el año 1 y cobran el 25 % en el año 2 y el 50 % en el año 3. Por eso la inversión baja de $769,130 a $240,740.</p>
+</section>
+
+<!-- ============ 7. EQUIPO ============ -->
+
+<section class="slide">
+  <h2>7. Equipo de <span>trabajo</span></h2>
+  <div class="org">
+    <div class="caja top"><b>Dirección general</b><span>Roberto G. Mejía Barrera</span></div>
+    <div class="linea-v"></div>
+    <div class="ramas-org">
+      <div class="col">
+        <div class="caja"><b>Tecnología</b><span>Alexandro J. Cerón Áviles</span></div>
+        <div class="linea-v"></div>
+        <div class="caja vac"><b>Desarrolladores (2)</b><span>Cristian A. Gonzaga C. y 1 vacante</span></div>
+      </div>
+      <div class="col">
+        <div class="caja"><b>Operaciones y confianza</b><span>Viridiana Portilla Palestina</span></div>
+        <div class="linea-v"></div>
+        <div class="caja vac"><b>Moderadores (2)</b><span>Por contratar</span></div>
+      </div>
+      <div class="col">
+        <div class="caja"><b>Comercial y marketing</b><span>Tomás Ramírez Bartolo</span></div>
+        <div class="linea-v"></div>
+        <div class="caja vac"><b>Captación de técnicos</b><span>Por contratar</span></div>
+      </div>
+      <div class="col">
+        <div class="caja"><b>Administración y finanzas</b><span>Leonardo D. Mijangos Beltrán</span></div>
+        <div class="linea-v"></div>
+        <div class="caja ext"><b>Contador externo</b><span>Por honorarios</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="leyenda"><span>── Plaza ocupada</span><span>- - Vacante</span><span>··· Servicio externo</span></div>
+</section>
+
+<!-- ============ 8. RECURSOS ============ -->
+
+<section class="slide">
+  <h2>8. Recursos <span>requeridos</span></h2>
+  <div class="dos">
+    <div class="card">
+      <h3>Humanos</h3>
+      <ul>
+        <li><b>Programadores</b> de apps móviles y servidores.</li>
+        <li><b>Moderadores</b> que revisan identificaciones.</li>
+        <li><b>Mercadotecnia y ventas</b> para atraer técnicos y clientes.</li>
+        <li><b>Administración</b> y un contador externo.</li>
+      </ul>
+    </div>
+    <div class="card verde">
+      <h3>Financieros</h3>
+      <p>Inversión total</p>
+      <span class="numero" style="color:var(--verde)">$240,740.46</span>
+      <table style="margin-top:1.5vh">
+        <tr><td>Mobiliario, equipo, depósito y altas</td><td class="n">$74,550.00</td></tr>
+        <tr><td>Capital de trabajo (3 meses)</td><td class="n">$166,190.46</td></tr>
+      </table>
+      <p class="nota">Se financia con la aportación de los socios ($180,000) y el apoyo de gobierno FIFODEPI (hasta $90,000).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9. CORRIDA Y CONCLUSIÓN ============ -->
+
+<section class="slide">
+  <h2>Corrida financiera · <span>3 años al 18 %</span></h2>
+  <table>
+    <tr><th>Escenario</th><th class="n">Servicios año 1 → año 3</th><th class="n">VAN al 18 %</th><th class="n">TIR</th><th class="n">Recuperación</th></tr>
+    <tr><td>Optimista</td><td class="n">8,400 → 42,000</td><td class="n positivo">$1,682,417</td><td class="n">189.9 %</td><td class="n">1 año 2 meses</td></tr>
+    <tr><td>Real</td><td class="n">6,000 → 30,000</td><td class="n positivo">$387,498</td><td class="n">66.2 %</td><td class="n">2 años 2 meses</td></tr>
+    <tr><td>Pesimista</td><td class="n">4,200 → 21,600</td><td class="n negativo">−$637,510</td><td class="n">No existe</td><td class="n">No se recupera</td></tr>
+  </table>
+  <table style="margin-top:2.5vh">
+    <tr><th>Flujos del escenario real</th><th class="n">Año 0</th><th class="n">Año 1</th><th class="n">Año 2</th><th class="n">Año 3</th></tr>
+    <tr><td>Flujo neto de efectivo</td><td class="n negativo">−$240,740</td><td class="n negativo">−$61,787</td><td class="n positivo">$327,126</td><td class="n positivo">$732,238</td></tr>
+  </table>
+  <p class="nota">VAN = cuánto dinero gana el proyecto hoy, después de exigirle un rendimiento del 18 % anual. Si es positivo, conviene. TIR = rendimiento real del proyecto; conviene si supera el 18 %.</p>
+</section>
+
+<section class="slide">
+  <h2>Conclusión del <span>plan de negocios</span></h2>
+  <div class="veredicto">✔ Sí conviene, con condiciones</div>
+  <div class="dos">
+    <ul>
+      <li>En el escenario real el VAN es positivo ($387,498) y la TIR de 66 % supera con mucho el 18 % exigido.</li>
+      <li>La inversión se recupera en poco más de 2 años.</li>
+      <li>El problema es real: 8 de cada 10 personas batallan para encontrar un técnico de confianza.</li>
+    </ul>
+    <div class="card">
+      <h3>Lo que aprendimos</h3>
+      <p>Con una comisión del 5 % y sueldos completos desde el inicio, el negocio <b>no era viable</b>. Ajustar el cobro y que los socios inviertan su trabajo el primer año lo vuelve rentable.</p>
+      <p style="margin-top:.8em">La condición: llegar a unos <b>560 servicios al mes</b> para cubrir los costos del año 1. Si nos quedamos en el escenario pesimista, no se recupera la inversión.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide hero">
+  <svg class="logo" viewBox="0 0 91 100" aria-hidden="true"><polygon points="45.5,0 91,25 91,75 45.5,100 0,75 0,25" fill="#fff"/><text x="45.5" y="68" text-anchor="middle" font-size="53" font-weight="800" fill="#1565C0" font-family="Inter, sans-serif">E</text></svg>
+  <h1>¡<span>Gracias</span>!</h1>
+  <p class="sub">¿Preguntas?</p>
+</section>
+
+<div class="marca" aria-hidden="true"><svg viewBox="0 0 91 100"><polygon points="45.5,0 91,25 91,75 45.5,100 0,75 0,25" fill="#1565C0"/><text x="45.5" y="68" text-anchor="middle" font-size="53" font-weight="800" fill="#fff" font-family="Inter, sans-serif">E</text></svg>Ergon</div>
+<div class="controles">
+  <button onclick="location.href='../'" aria-label="Volver al selector" title="Volver al selector">⌂</button>
+  <button id="ant" aria-label="Anterior">←</button>
+  <button id="sig" aria-label="Siguiente">→</button>
+  <button id="full" aria-label="Pantalla completa">⛶</button>
+</div>
+<div class="contador" id="contador"></div>
+<div class="barra" id="barra"></div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  let actual = 0;
+
+  function mostrar(i) {
+    actual = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, n) => {
+      s.classList.toggle('activa', n === actual);
+      s.classList.toggle('previa', n < actual);
+    });
+    const ponente = slides[actual].querySelector('.ponente');
+    document.getElementById('contador').textContent =
+      (ponente ? ponente.textContent + ' · ' : '') + (actual + 1) + ' / ' + slides.length;
+    document.getElementById('barra').style.width = ((actual + 1) / slides.length * 100) + '%';
+    document.body.classList.toggle('en-hero', slides[actual].classList.contains('hero'));
+    history.replaceState(null, '', '#' + (actual + 1));
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) mostrar(actual + 1);
+    if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) mostrar(actual - 1);
+    if (e.key === 'Home') mostrar(0);
+    if (e.key === 'End') mostrar(slides.length - 1);
+    if (e.key === 'f') pantallaCompleta();
+    if (e.key === 'Escape' && !document.fullscreenElement) location.href = '../';
+  });
+
+  let inicioX = null;
+  document.addEventListener('touchstart', e => { inicioX = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    if (inicioX === null) return;
+    const dx = e.changedTouches[0].clientX - inicioX;
+    if (Math.abs(dx) > 50) mostrar(actual + (dx < 0 ? 1 : -1));
+    inicioX = null;
+  });
+
+  function pantallaCompleta() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }
+
+  document.getElementById('ant').onclick = () => mostrar(actual - 1);
+  document.getElementById('sig').onclick = () => mostrar(actual + 1);
+  document.getElementById('full').onclick = pantallaCompleta;
+
+  mostrar((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>
