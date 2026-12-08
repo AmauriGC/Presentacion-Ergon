@@ -598,7 +598,7 @@
 </section>
 
 <section class="slide" data-parte="Organización" data-ponente="Cristian" data-m="3">
-  <h2>Lo que ya <span>está listo</span></h2>
+  <h2>La documentación <span>del repo</span></h2>
   <div class="dos">
     <table>
       <tr><th>Archivo</th><th>Para qué sirve</th></tr>
@@ -724,7 +724,7 @@ gh pr create --base develop                        <span class="com"># o el bot�
   <h2>Dónde vive la app: <span>dos lugares, el mismo código</span></h2>
   <div class="dos">
     <div class="card verde">
-      <span class="chip verde">Entrega oficial</span>
+      <span class="chip verde">Entrega oficial · ✅ v1.0.0 publicada</span>
       <h3 style="margin-top:.6em">GitHub Pages · rama <code>main</code></h3>
       <p><code>amaurigc.github.io/EventLogix/</code></p>
       <ul style="margin-top:.8em">
@@ -733,7 +733,7 @@ gh pr create --base develop                        <span class="com"># o el bot�
       </ul>
     </div>
     <div class="card">
-      <span class="chip">Respaldo</span>
+      <span class="chip">Respaldo · ⏸️ pospuesto</span>
       <h3 style="margin-top:.6em">Servidor del equipo · rama <code>prod</code></h3>
       <p><code>eventlogix.duckdns.org</code></p>
       <ul style="margin-top:.8em">
@@ -850,7 +850,7 @@ navigator.serviceWorker.register(<span class="ok">'./sw.js'</span>)
 <section class="slide" data-parte="La base" data-ponente="Francisco" data-m="1">
   <h2>Cache First con TTL, <span>en código</span></h2>
 <pre><code><span class="key">function</span> cacheConTTL(request, ttlMs) {
-  <span class="key">return</span> caches.open(<span class="ok">'eventlogix-datos-v1'</span>).then(<span class="key">function</span> (cache) {
+  <span class="key">return</span> caches.open(<span class="ok">'eventlogix-datos'</span>).then(<span class="key">function</span> (cache) {
     <span class="key">return</span> cache.match(request).then(<span class="key">function</span> (guardada) {
       <span class="key">var</span> hora = guardada ? Number(guardada.headers.get(<span class="ok">'x-sw-timestamp'</span>)) : 0;
       <span class="key">if</span> (guardada &amp;&amp; Date.now() - hora &lt; ttlMs) <span class="key">return</span> guardada;   <span class="com">// 1. fresca: al instante</span>
@@ -866,7 +866,44 @@ navigator.serviceWorker.register(<span class="ok">'./sw.js'</span>)
     });
   });
 }</code></pre>
-  <p class="nota">El <code>sw.js</code> llama a esto dentro de <code>event.respondWith(...)</code> cuando la URL es de <code>./data/</code>.</p>
+  <p class="nota">El <code>sw.js</code> llama a esto dentro de <code>event.respondWith(...)</code> cuando la URL es de <code>./data/</code>. La caché <code>eventlogix-datos</code> no lleva versión: cada archivo caduca por su TTL.</p>
+</section>
+
+<section class="slide" data-parte="La base" data-ponente="Francisco" data-m="1">
+  <h2>Network First con FIFO de 30, <span>en código</span></h2>
+  <div class="dos">
+<pre><code><span class="key">function</span> tableroNetworkFirst(peticion) {
+  <span class="key">return</span> caches.open(<span class="ok">'eventlogix-tablero'</span>).then(<span class="key">function</span> (cache) {
+    <span class="key">return</span> fetch(peticion)                                  <span class="com">// 1. primero la red</span>
+      .then(<span class="key">function</span> (respuesta) {
+        <span class="key">if</span> (!respuesta.ok) <span class="key">return</span> usarCopia(respuesta);     <span class="com">// 404/500: la copia</span>
+        <span class="key">return</span> guardarConFecha(cache, peticion, respuesta)    <span class="com">// 2. guardar con hora</span>
+          .then(<span class="key">function</span> (copia) {
+            <span class="key">return</span> recortarFIFO(cache).then(<span class="key">function</span> () { <span class="key">return</span> copia; });
+          });
+      })
+      .catch(<span class="key">function</span> () { <span class="key">return</span> usarCopia(Response.error()); }); <span class="com">// 3. sin red</span>
+  });
+}
+
+<span class="key">function</span> recortarFIFO(cache) {
+  <span class="key">return</span> cache.keys().then(<span class="key">function</span> (llaves) {          <span class="com">// de la más vieja a la más nueva</span>
+    <span class="key">var</span> sobran = llaves.slice(0, Math.max(0, llaves.length - 30));
+    <span class="key">return</span> Promise.all(sobran.map(<span class="key">function</span> (l) { <span class="key">return</span> cache.delete(l); }));
+  });
+}</code></pre>
+    <div>
+      <div class="concepto">
+        <p class="tit">💡 ¿Por qué Network First y no Cache First?</p>
+        <p>Las métricas globales cambian a cada rato: llegan de <b>todos</b> los teléfonos. Lo importante es que estén al día; la copia solo sirve si no hay red. El shell es al revés: casi no cambia y debe abrir al instante.</p>
+      </div>
+      <div class="concepto" style="margin-top:1.6vh">
+        <p class="tit">💡 ¿Cómo sabe el tablero que el dato es viejo?</p>
+        <p>Sin red, el SW responde la copia con el header <code>x-sw-desde-cache</code>, y el tablero muestra <i>"Sin red: datos de las 09:05"</i> con la hora de <code>x-sw-timestamp</code>.</p>
+      </div>
+      <p class="nota">Solo entran los <code>GET</code> a <code>Sync.API_URL</code>; los <code>POST</code> del sync van directo a la red. <code>activate</code> no borra esta caché.</p>
+    </div>
+  </div>
 </section>
 
 <section class="slide" data-parte="La base" data-ponente="Francisco" data-m="1">
@@ -903,6 +940,7 @@ navigator.serviceWorker.register(<span class="ok">'./sw.js'</span>)
   <div class="repaso">
     <details><summary>¿Cómo sabe el SW que el padrón caducó?</summary><p>Al guardarlo le pone el header <code>x-sw-timestamp</code> con la hora. En cada petición compara <code>Date.now() - hora</code> con el TTL (12 h para asistentes). Si lo pasó, lo pide de nuevo a la red.</p></details>
     <details><summary>¿Por qué el tablero es Network First y no Cache First?</summary><p>Porque sus datos cambian a cada rato y deben estar al día. La caché solo se usa si no hay red, para mostrar al menos lo último que se vio.</p></details>
+    <details><summary>¿Cómo funciona la expulsión FIFO de 30?</summary><p>Después de cada <code>cache.put</code>, <code>cache.keys()</code> regresa las peticiones en el orden en que se guardaron. Se borran las primeras (las más viejas) hasta dejar 30, para no llenar la cuota del teléfono.</p></details>
     <details><summary>¿Qué pasa con la caché vieja al cambiar <code>CACHE_VERSION</code>?</summary><p>El navegador instala el SW nuevo, que precachea todo en la caché nueva; en <code>activate</code> se borran las que empiezan con <code>eventlogix-</code> y no son la versión actual.</p></details>
     <details><summary>¿Por qué en iPhone no aparece nuestro botón de instalar?</summary><p>Safari no lanza <code>beforeinstallprompt</code>. Por eso detectamos iOS y mostramos las instrucciones "Compartir → Agregar a inicio".</p></details>
     <details><summary>¿Por qué <code>./sw.js</code> y no <code>/sw.js</code>?</summary><p>En Pages la app vive en <code>/EventLogix/</code>. <code>/sw.js</code> apuntaría a la raíz del dominio, donde no existe; <code>./</code> lo busca en la carpeta de la app.</p></details>
@@ -1076,7 +1114,10 @@ navigator.serviceWorker.register(<span class="ok">'./sw.js'</span>)
 <pre><code>self.addEventListener(<span class="ok">'sync'</span>, <span class="key">function</span> (event) {
   <span class="key">if</span> (event.tag !== <span class="ok">'sync-outbox'</span>) <span class="key">return</span>;
   <span class="com">// waitUntil: "no me apagues hasta que esto termine"</span>
-  event.waitUntil(Sync.sincronizarOutbox());
+  event.waitUntil(Sync.sincronizarOutbox().then(<span class="key">function</span> (r) {
+    <span class="com">// si algo falló, rechazar = "reinténtalo más tarde"</span>
+    <span class="key">if</span> (r.fallidos &gt; 0) <span class="key">throw</span> <span class="key">new</span> Error(r.fallidos + <span class="ok">' sin enviar'</span>);
+  }));
 });</code></pre>
   </div>
 </section>
@@ -1100,7 +1141,7 @@ navigator.serviceWorker.register(<span class="ok">'./sw.js'</span>)
       <span class="key">return</span> fetch(Sync.API_URL + rutaDe(store), {
         method: <span class="ok">'POST'</span>,
         headers: { <span class="ok">'Content-Type'</span>: <span class="ok">'application/json'</span> },
-        body: JSON.stringify(r)
+        body: armarEnvio(destino, r)   <span class="com">// todos los campos; D7</span>
       })
       .then(<span class="key">function</span> (res) {
         <span class="key">if</span> (!res.ok) <span class="key">throw</span> <span class="key">new</span> Error(res.status);
@@ -1129,6 +1170,7 @@ navigator.serviceWorker.register(<span class="ok">'./sw.js'</span>)
   window.addEventListener(<span class="ok">'online'</span>, Sync.sincronizarOutbox);
 }</code></pre>
       <p style="margin-top:.8em">Solo se usa si <b>no</b> hay <code>SyncManager</code>: con los dos a la vez se enviaría doble. En iPhone la app debe estar abierta.</p>
+      <p style="margin-top:.6em">Además, <b>al abrir la app</b> se llama a <code>Sync.encolar()</code>: Chrome deja de reintentar un sync que falló varias veces, y así nada se queda atorado.</p>
     </div>
     <div class="card">
       <h3>📣 postMessage: el SW avisa a la página</h3>
@@ -1143,6 +1185,31 @@ navigator.serviceWorker.register(<span class="ok">'./sw.js'</span>)
     </div>
   </div>
   <p class="nota">Por qué un solo archivo: <code>sync-helper.js</code> se carga en el SW <b>y</b> en la página, así la lógica de envío y la <code>API_URL</code> existen una sola vez.</p>
+</section>
+
+<section class="slide" data-parte="Sync y hardware" data-ponente="Cristian" data-m="3">
+  <h2>Qué viaja a la API: <span>MockAPI y fotos (D7)</span></h2>
+  <div class="dos">
+    <div>
+      <table>
+        <tr><th>Outbox</th><th>Recurso</th><th>Se marca con</th></tr>
+        <tr><td><code>outbox_accesos</code></td><td><code>POST /accesos</code></td><td><code>folioCheckIn</code></td></tr>
+        <tr><td><code>outbox_logistica_encuestas</code></td><td><code>POST /logistica</code></td><td><code>folioRegistro</code></td></tr>
+      </table>
+      <ul style="margin-top:1.4vh">
+        <li>Se mandan <b>todos</b> los campos, con <code>null</code> en los que no aplican: si falta uno, MockAPI lo rellena con datos inventados.</li>
+        <li><code>estatusSync</code> <b>no viaja</b>: es un estado del teléfono.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="card ambar">
+        <h3>📸 D7: fotos y el límite de MockAPI</h3>
+        <p>Lo medimos: 53 y 86 KB pasan; desde unos <b>100 KB</b> responde <code>413 Payload Too Large</code>.</p>
+        <p style="margin-top:.6em">Si el registro pasa de <b>90 KB</b>, la foto viaja como <code>null</code> con <code>fotoSoloLocal: true</code> y se queda en IndexedDB.</p>
+      </div>
+      <p class="nota">Por eso la foto se comprime con canvas (RN-06): un retrato de 600 px casi siempre cabe completo.</p>
+    </div>
+  </div>
 </section>
 
 <section class="slide" data-parte="Sync y hardware" data-ponente="Cristian" data-m="3">
@@ -1229,7 +1296,8 @@ Camara.cambiar = <span class="key">function</span> (video, modo) {
       <span class="key">function</span> (e) {
         reject([<span class="ok">''</span>, <span class="ok">'DENEGADO'</span>, <span class="ok">'NO_DISPONIBLE'</span>, <span class="ok">'TIMEOUT'</span>][e.code]);
       },
-      { enableHighAccuracy: <span class="ok">true</span>, timeout: timeoutMs }
+      { enableHighAccuracy: <span class="ok">true</span>, timeout: timeoutMs,
+        maximumAge: <span class="ok">0</span> }   <span class="com">// la posición de ahora, no una guardada</span>
     );
   });
 };
@@ -1260,6 +1328,7 @@ Geo.distanciaMetros = <span class="key">function</span> (lat1, lng1, lat2, lng2)
   <div class="repaso">
     <details><summary>¿Qué hace <code>event.waitUntil()</code> en el evento sync?</summary><p>Le dice al navegador que no apague el SW hasta que la Promesa termine. Si la Promesa se rechaza, el navegador entiende que falló y reintenta después.</p></details>
     <details><summary>Si de 5 registros falla 1, ¿qué pasa?</summary><p>Los 4 buenos se marcan como sincronizados en cuanto llegan. Al final se rechaza para reintentar, y en el reintento solo queda 1 pendiente: no hay duplicados.</p></details>
+    <details><summary>¿Qué pasa si la foto es muy pesada para MockAPI?</summary><p>Si el registro pasa de 90 KB, se envía con la foto en <code>null</code> y <code>fotoSoloLocal: true</code> (D7). La foto no se pierde: sigue en IndexedDB del teléfono.</p></details>
     <details><summary>¿Por qué en iPhone usamos el evento <code>online</code>?</summary><p>Safari no tiene <code>SyncManager</code>. La página escucha <code>online</code> y llama a la misma función de envío; solo se usa si no existe Background Sync, para no enviar doble.</p></details>
     <details><summary>¿Por qué <code>track.stop()</code> antes de cambiar de cámara?</summary><p>Muchos teléfonos solo permiten una cámara activa. Si no se libera la anterior, la nueva falla o se ve en negro; además se ahorra batería.</p></details>
     <details><summary>¿Qué es <code>playsinline</code>?</summary><p>Un atributo de <code>&lt;video&gt;</code> que en iPhone evita que el video se abra en pantalla completa, para que la cámara se vea dentro de la app.</p></details>
@@ -1373,9 +1442,9 @@ Geo.distanciaMetros = <span class="key">function</span> (lat1, lng1, lat2, lng2)
           <li><code>condicionEntrega</code> es <code>incompleta</code> o <code>danada</code>, <b>o</b></li>
           <li><code>cantidadRecibida &lt; cantidadPactada</code></li>
         </ul>
-        <p style="margin-top:.6em">El botón "Firmar recepción" queda <b>deshabilitado</b> hasta que haya al menos 1 foto con la cámara trasera (800 px).</p>
+        <p style="margin-top:.6em">Al "Firmar recepción" sin la foto (cámara trasera, 800 px), la vista avisa <i>"Falta la foto de evidencia"</i> y no guarda.</p>
       </div>
-      <p class="nota">Propuesta D1: esta vista podría pasar a Cristian, porque usa mucha cámara y GPS.</p>
+      <p class="nota">✅ D1: la vista (<code>vistas/proveedores.js</code>) la hizo Cristian; las reglas siguen en <code>reglas.js</code>. Fuera de los 100 m <b>no bloquea</b>: se guarda marcada. GPS denegado o "Ahora no" también llevan al Plan B.</p>
     </div>
   </div>
 </section>
@@ -1399,6 +1468,7 @@ Geo.distanciaMetros = <span class="key">function</span> (lat1, lng1, lat2, lng2)
         <li>Total de ingresos y recepciones con incidencia.</li>
         <li>Promedio de satisfacción.</li>
         <li><b>Pendientes vs. sincronizados:</b> se actualiza al recibir el <code>postMessage</code> del SW.</li>
+        <li><b>Global (todos los teléfonos):</b> lo que ya llegó a la API, con Network First; sin red muestra la última copia (D6).</li>
       </ul>
     </div>
   </div>
@@ -1450,8 +1520,8 @@ Geo.distanciaMetros = <span class="key">function</span> (lat1, lng1, lat2, lng2)
   <table>
     <tr><th>Riesgo</th><th>Plan</th></tr>
     <tr><td>iPhone no tiene Background Sync</td><td>Respaldo con <code>online</code>; la demo con la app cerrada va en el Android de Francisco</td></tr>
-    <tr><td>Un envío falla y se duplican los demás</td><td>Envío y marcado por registro, más folio único</td></tr>
-    <tr><td>MockAPI no acepta fotos grandes</td><td>Probarlo la primera semana; si falla, la foto se queda en el teléfono (D7)</td></tr>
+    <tr><td>Un envío falla y se duplican los demás</td><td>Envío y marcado por registro, más folio único; al abrir la app se reencolan los pendientes</td></tr>
+    <tr><td>MockAPI no acepta fotos grandes</td><td>✅ Medido: 413 desde ~100 KB. Arriba de 90 KB la foto se queda en el teléfono (D7)</td></tr>
     <tr><td>El GPS no responde en interiores</td><td>Timeout propio y Plan B con andén manual (RN-04)</td></tr>
     <tr><td>Borrar cachés de otras PWAs del dominio</td><td>Prefijo <code>eventlogix-</code> y borrar solo esas en <code>activate</code></td></tr>
     <tr><td>Commits amontonados al final</td><td>Ramas cortas, 42 Issues y revisión en menos de 24 h</td></tr>
@@ -1460,28 +1530,28 @@ Geo.distanciaMetros = <span class="key">function</span> (lat1, lng1, lat2, lng2)
 </section>
 
 <section class="slide" data-parte="Todo junto" data-ponente="Todos">
-  <h2>Decisiones <span>pendientes</span></h2>
+  <h2>Decisiones <span>tomadas</span></h2>
   <table>
-    <tr><th>#</th><th>Tema</th><th>Propuesta</th></tr>
+    <tr><th>#</th><th>Tema</th><th>✅ Decisión</th></tr>
     <tr><td>D1</td><td>Reparto</td><td><code>vistas/proveedores.js</code> (RN-04 y 05) pasa a Cristian para equilibrar la carga</td></tr>
     <tr><td>D2</td><td>Duplicados</td><td>Guardar intentos bloqueados como <code>duplicado_bloqueado</code>; el sync los ignora</td></tr>
     <tr><td>D3</td><td>Zona de descarga</td><td>Campos <code>validacionZona</code> y <code>andenManual</code></td></tr>
     <tr><td>D4</td><td>Aforo offline</td><td>Aforo del JSON + ingresos de esa sala en el outbox</td></tr>
-    <tr><td>D5</td><td>"Turno actual"</td><td>Un folio entra una vez por sala por día del evento</td></tr>
-    <tr><td>D6</td><td>Tablero</td><td>Network First contra la API; sin red muestra lo local</td></tr>
-    <tr><td>D7</td><td>Fotos en la API</td><td>Si MockAPI no las acepta, solo viaja el folio</td></tr>
+    <tr><td>D5</td><td>"Turno actual"</td><td>Turno = día local del teléfono; un folio entra una vez por sala por día</td></tr>
+    <tr><td>D6</td><td>Tablero</td><td>Network First (FIFO 30) contra la API; sin red, la última copia y lo local</td></tr>
+    <tr><td>D7</td><td>Fotos en la API</td><td>Arriba de 90 KB la foto viaja como <code>null</code> con <code>fotoSoloLocal: true</code></td></tr>
   </table>
-  <p class="nota">Se votan en el grupo; quien la resuelva actualiza <code>docs/plan-de-trabajo.md</code> y <code>docs/contratos.md</code>.</p>
+  <p class="nota">Todas quedaron anotadas en <code>docs/plan-de-trabajo.md</code> y <code>docs/contratos.md</code>.</p>
 </section>
 
 <section class="slide" data-parte="Todo junto" data-ponente="Todos">
   <h2>Fases <span>y hitos</span></h2>
   <div class="timeline">
-    <div class="fase ahora" data-n="0"><h3>Arranque</h3><p>Repo, ramas protegidas, Project, invitaciones y <code>git config</code>.</p><div class="chips"><span class="chip ambar">Estamos aquí</span></div></div>
-    <div class="fase" data-n="1"><h3>Base en paralelo</h3><p>Cada quien con sus contratos, usando datos falsos si hace falta.</p><div class="chips"><span class="chip">v0.1.0 shell</span><span class="chip">v0.2.0 módulos</span></div></div>
-    <div class="fase" data-n="2"><h3>Integración</h3><p>Vistas + DB + cámara + GPS + sync. Mejor en una sesión juntos.</p><div class="chips"><span class="chip">v0.3.0 offline</span></div></div>
-    <div class="fase" data-n="3"><h3>Pruebas</h3><p>Ensayo completo de la defensa en Android y iPhone, dos veces.</p></div>
-    <div class="fase" data-n="4"><h3>Cierre</h3><p>README completo, consola limpia y checklist final.</p><div class="chips"><span class="chip verde">v1.0.0 entrega</span></div></div>
+    <div class="fase" data-n="0"><h3>Arranque</h3><p>Repo, ramas protegidas, Project, invitaciones y <code>git config</code>.</p><div class="chips"><span class="chip verde">✓ Hecho</span></div></div>
+    <div class="fase" data-n="1"><h3>Base en paralelo</h3><p>Cada quien con sus contratos, usando datos falsos si hace falta.</p><div class="chips"><span class="chip verde">✓ Hecho</span></div></div>
+    <div class="fase" data-n="2"><h3>Integración</h3><p>Vistas + DB + cámara + GPS + sync. Mejor en una sesión juntos.</p><div class="chips"><span class="chip verde">✓ Hecho</span></div></div>
+    <div class="fase ahora" data-n="3"><h3>Pruebas</h3><p>Probada en Android y iPhone. Falta ensayar la defensa completa, dos veces.</p><div class="chips"><span class="chip ambar">Estamos aquí</span></div></div>
+    <div class="fase" data-n="4"><h3>Cierre</h3><p>README completo, consola limpia y checklist final.</p><div class="chips"><span class="chip verde">✓ v1.0.0 en Pages</span></div></div>
   </div>
 </section>
 
@@ -1526,29 +1596,29 @@ Geo.distanciaMetros = <span class="key">function</span> (lat1, lng1, lat2, lng2)
     <li>Los 4 en <i>Contributors</i>, parejos</li>
     <li>Versión final en <code>main</code> y <code>prod</code>, etiqueta <code>v1.0.0</code></li>
   </ul>
+  <p class="nota">✅ Ya están: <code>v1.0.0</code> en <code>main</code> (Pages), README completo y pruebas en Android e iPhone. ⏸️ <code>prod</code> (servidor) quedó pospuesto. Revisen la consola y <i>Contributors</i> antes de entregar.</p>
 </section>
 
 <section class="slide" data-parte="Todo junto" data-ponente="Todos">
-  <h2>Desde hoy, <span>cada quien</span></h2>
+  <h2>Lo que <span>sigue</span></h2>
   <div class="dos">
-    <div class="card ambar">
-      <h3>Cristian · terminar la Fase 0</h3>
+    <div class="card verde">
+      <h3>✅ Ya quedó</h3>
       <ul>
-        <li>Subir la documentación y crear <code>develop</code>, <code>main</code> y <code>prod</code>.</li>
-        <li>Proteger las ramas y activar GitHub Pages.</li>
-        <li>Crear las 42 Issues y el Project.</li>
-        <li>Invitar a cada quien al repo y al Project.</li>
+        <li>Los 4 módulos integrados y sin Issues abiertas.</li>
+        <li><b>v1.0.0</b> en GitHub Pages, con etiqueta en <code>main</code>.</li>
+        <li>Probada en Android e iPhone.</li>
+        <li>README con caché, stores, sync y hardware, y reglas.</li>
       </ul>
     </div>
     <div class="card">
-      <h3>Todos</h3>
+      <h3>Todos, antes de la defensa</h3>
       <ul>
-        <li>Aceptar la invitación al repo.</li>
-        <li><code>git config</code> con el correo verificado de tu GitHub.</li>
-        <li>Leer <code>CONTRIBUTING.md</code> y <code>docs/contratos.md</code>.</li>
-        <li>Votar D1–D7 en el grupo.</li>
-        <li>Estudiar esta guía, sobre todo los repasos.</li>
-        <li>Tomar tu primera Issue y abrir tu primer PR a <code>develop</code>.</li>
+        <li>Ensayar la demo completa dos veces (Modo Avión → cerrar app → sync solo).</li>
+        <li>Responder en voz alta los repasos <b>de tu parte</b> y leer los de los demás.</li>
+        <li>Saber explicar cada línea de tus PRs: te pueden pedir un cambio en vivo.</li>
+        <li>Francisco: Network First y FIFO de 30 (diapositiva de código).</li>
+        <li>Pendiente sin fecha: servidor del equipo (<code>prod</code>).</li>
       </ul>
     </div>
   </div>
